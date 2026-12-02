@@ -1,0 +1,4 @@
+65c0c4c4f80b95d49f33295d0b24bb11632aad1faf16a0de55856ccc3ff9d71a  local/fixtures/delayed.mp4
+25c68899f7e64fb1260eb316e36d367fabd5d490fe7221fece63a7027e286c1a  local/fixtures/invalid.mp3
+59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e  local/fixtures/jfk.wav
+c0b07d605819ff55b78eda14264ffd562fdcef77f3c2580b142064d72353d579  local/fixtures/no-audio.mp4

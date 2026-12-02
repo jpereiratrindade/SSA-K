@@ -1,0 +1,11 @@
+Collecting soundfile==0.13.1
+  Using cached soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl.metadata (16 kB)
+Requirement already satisfied: cffi>=1.0 in /usr/lib64/python3.14/site-packages (from soundfile==0.13.1) (2.0.0)
+Requirement already satisfied: numpy in /var/home/jpereiratrindade/.local/lib/python3.14/site-packages (from soundfile==0.13.1) (2.4.4)
+Requirement already satisfied: pycparser in /usr/lib/python3.14/site-packages (from cffi>=1.0->soundfile==0.13.1) (2.22)
+Using cached soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl (1.3 MB)
+Installing collected packages: soundfile
+Successfully installed soundfile-0.13.1
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/.venv/bin/python -m pip install --upgrade pip

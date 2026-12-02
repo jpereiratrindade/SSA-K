@@ -1,0 +1,22 @@
+...E
+======================================================================
+ERROR: test_transcription_jobs (unittest.loader._FailedTest.test_transcription_jobs)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_transcription_jobs
+Traceback (most recent call last):
+  File "/usr/lib64/python3.14/unittest/loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib64/python3.14/unittest/loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/run/media/jpereiratrindade/labeco10T/dev/Sister-Studio/services/voice/tests/test_transcription_jobs.py", line 11, in <module>
+    import app
+  File "/run/media/jpereiratrindade/labeco10T/dev/Sister-Studio/services/voice/app.py", line 17, in <module>
+    import soundfile as sf
+ModuleNotFoundError: No module named 'soundfile'
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.049s
+
+FAILED (errors=1)

@@ -1,0 +1,14 @@
+{
+  "stdio": {
+    "protocol": "2025-11-25",
+    "tools": 16,
+    "transcript_id": "17c92891c2c1f88d30293c1c1d288189",
+    "digest": "9ecaddaa2d209bc9dad14d5905db959d094af7039f6f2b785f51e850bd0625a2"
+  },
+  "http": {
+    "protocol": "2025-11-25",
+    "tools": 16,
+    "transcript_id": "17c92891c2c1f88d30293c1c1d288189",
+    "digest": "9ecaddaa2d209bc9dad14d5905db959d094af7039f6f2b785f51e850bd0625a2"
+  }
+}

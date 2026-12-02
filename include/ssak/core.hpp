@@ -1,0 +1,68 @@
+#pragma once
+#include <atomic>
+#include <expected>
+#include <filesystem>
+#include <functional>
+#include <mutex>
+#include <nlohmann/json.hpp>
+#include <sqlite3.h>
+#include <thread>
+namespace ssak {
+using json = nlohmann::json;
+namespace fs = std::filesystem;
+struct Error : std::runtime_error {
+  std::string code;
+  int status;
+  Error(std::string c, int s, std::string m)
+      : runtime_error(m), code(c), status(s) {}
+};
+[[noreturn]] inline void fail(std::string c, int s, std::string m) {
+  throw Error(std::move(c), s, std::move(m));
+}
+[[nodiscard]] std::string id();
+[[nodiscard]] std::string now();
+[[nodiscard]] std::string sha(std::string_view);
+[[nodiscard]] std::string file_sha(const fs::path &);
+[[nodiscard]] std::string read(const fs::path &);
+void atomic_write(const fs::path &, std::string_view);
+[[nodiscard]] std::expected<std::string, Error>
+process(const std::vector<std::string> &,
+        const std::function<bool()> &cancel = {}, int timeout = 1800,
+        std::string_view input = {});
+struct Config {
+  fs::path data, imports, worker, model, diar_models, helpers;
+  std::string python = "python3";
+  int port = 8788;
+  int deadline = 1800;
+};
+class Core {
+  Config cfg;
+  sqlite3 *db = nullptr;
+  std::recursive_mutex mu;
+  std::jthread runner;
+  int lockfd = -1;
+  void sql(const std::string &);
+  json get(const std::string &, const std::string &, const std::string &);
+  void put(const std::string &, const std::string &, const std::string &,
+           const json &);
+  json list(const std::string &, const std::string &, int = 0, int = 100);
+  void work(std::stop_token);
+  void execute(json, const std::string &);
+  bool cancelled(const std::string &);
+  void phase(const std::string &, const std::string &);
+  json submit(const std::string &, json);
+  json ingest(const std::string &, std::string_view, std::string);
+  json verify(const std::string &, const json &);
+  json selected(const std::string &, const json &, int);
+  void validate(const json &);
+
+public:
+  explicit Core(Config);
+  ~Core();
+  Core(const Core &) = delete;
+  [[nodiscard]] json call(const std::string &owner, const std::string &op,
+                          const json &args = json::object(),
+                          std::string_view bytes = {});
+  [[nodiscard]] const Config &config() const { return cfg; }
+};
+} // namespace ssak

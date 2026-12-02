@@ -1,12 +1,12 @@
 {
   "restore_new_directory": {
     "status": "pass",
-    "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
-    "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc"
+    "transcript_id": "ce236d3589f665f049bb6af0d5c1e7f6",
+    "digest": "9639777a7dadaa7f4f92e9461b2c13e0577b2dc151fd15f8c0bf7087538db77d"
   },
   "interrupted_job": {
     "status": "pass",
-    "job_id": "f3b76799e5ea93f1cf22a8b643e7b6f1",
+    "job_id": "f4b2711a00d23bbab0dbe931d2447693",
     "state": "failed",
     "code": "INTERRUPTED"
   },

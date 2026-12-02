@@ -2,16 +2,16 @@
   "runs": [
     {
       "label": "first_fresh_worker",
-      "transcript_id": "f521652ade457e3ef5748e5d0d5f762a",
-      "elapsed_seconds": 4.3,
+      "transcript_id": "2763d56d8be654542c0c37a3018c2588",
+      "elapsed_seconds": 4.096,
       "duration_seconds": 11.0,
       "engine": "faster-whisper/1.2.1",
       "model": "536b0662742c02347bc0e980a01041f333bce120",
       "device": "cpu",
       "model_resident_between_jobs": false,
-      "asr_rtf": 0.308,
-      "cold_model_load_seconds": 1.791,
-      "peak_worker_rss_kib": 1161612,
+      "asr_rtf": 0.292,
+      "cold_model_load_seconds": 1.699,
+      "peak_worker_rss_kib": 1162992,
       "wer": 0.0,
       "cer": 0.0,
       "reference_words": 22,
@@ -19,16 +19,16 @@
     },
     {
       "label": "repeat_os_cache_fresh_worker",
-      "transcript_id": "0b9562784dc77b9cc2925a9b35a49ead",
-      "elapsed_seconds": 4.092,
+      "transcript_id": "7635f931260a43c1d7f79011fb436739",
+      "elapsed_seconds": 4.093,
       "duration_seconds": 11.0,
       "engine": "faster-whisper/1.2.1",
       "model": "536b0662742c02347bc0e980a01041f333bce120",
       "device": "cpu",
       "model_resident_between_jobs": false,
-      "asr_rtf": 0.298,
-      "cold_model_load_seconds": 1.733,
-      "peak_worker_rss_kib": 1161308,
+      "asr_rtf": 0.299,
+      "cold_model_load_seconds": 1.726,
+      "peak_worker_rss_kib": 1161540,
       "wer": 0.0,
       "cer": 0.0,
       "reference_words": 22,
@@ -36,8 +36,8 @@
     }
   ],
   "daemon_idle": {
-    "VmHWM": "23092 kB",
-    "VmRSS": "23092 kB"
+    "VmHWM": "23628 kB",
+    "VmRSS": "23628 kB"
   },
   "vram": {
     "status": "not_applicable",

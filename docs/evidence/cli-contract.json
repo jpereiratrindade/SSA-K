@@ -1,0 +1,10 @@
+{
+  "status": "pass",
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Resource not found",
+    "request_id": "5ae22542be79c8c2c6315c203d8a19c2",
+    "retryable": false
+  },
+  "human_output_verified": true
+}

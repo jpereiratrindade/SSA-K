@@ -12,7 +12,7 @@
       "database": "3.51.2",
       "diarization_available": true,
       "ffmpeg": true,
-      "free_bytes": 6273489231872,
+      "free_bytes": 6272803975168,
       "interfaces": [
         "CLI",
         "REST",
@@ -31,14 +31,14 @@
   "real_pt_two_speakers": {
     "status": "pass",
     "detail": {
-      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
-      "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc",
+      "transcript_id": "ce236d3589f665f049bb6af0d5c1e7f6",
+      "digest": "9639777a7dadaa7f4f92e9461b2c13e0577b2dc151fd15f8c0bf7087538db77d",
       "segments": 15,
       "asr_metrics": {
-        "transcription_seconds": 7.03,
-        "cold_load_seconds": 1.752,
-        "realtime_factor": 0.181,
-        "peak_rss_kib": 1226672
+        "transcription_seconds": 8.94,
+        "cold_load_seconds": 2.138,
+        "realtime_factor": 0.231,
+        "peak_rss_kib": 1228308
       }
     }
   },
@@ -49,15 +49,15 @@
   "cli_rest_same_identity": {
     "status": "pass",
     "detail": {
-      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
-      "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc"
+      "transcript_id": "ce236d3589f665f049bb6af0d5c1e7f6",
+      "digest": "9639777a7dadaa7f4f92e9461b2c13e0577b2dc151fd15f8c0bf7087538db77d"
     }
   },
   "video_offset": {
     "status": "pass",
     "detail": {
       "offset_ms": 1936,
-      "transcript_id": "dfe4bbff27138b27db809e7a6718f875"
+      "transcript_id": "60e877d8cc53bc1c560ad82d4c0a1f5e"
     }
   },
   "invalid_and_silent_video": {
@@ -67,7 +67,7 @@
   "concurrent_idempotency": {
     "status": "pass",
     "detail": {
-      "job_id": "c832a563cf37f552579bd67bb83681cb",
+      "job_id": "996ae04f7140836bc5b9c91625b9620b",
       "requests": 8
     }
   },
@@ -90,7 +90,7 @@
   "reanalyze_without_asr": {
     "status": "pass",
     "detail": {
-      "new_transcript_id": "8c2be984de5e644d12684ad75138f304"
+      "new_transcript_id": "fcce412577bc71150d716219daaf915e"
     }
   },
   "batch_partial_manifest": {
@@ -106,9 +106,9 @@
   "backup": {
     "status": "pass",
     "detail": {
-      "name": "integration-75905992",
-      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3"
+      "name": "integration-44d3431e",
+      "transcript_id": "ce236d3589f665f049bb6af0d5c1e7f6"
     }
   },
-  "shared_transcript_id": "e4827d9cc3d401e928f27deac91d46b3"
+  "shared_transcript_id": "ce236d3589f665f049bb6af0d5c1e7f6"
 }

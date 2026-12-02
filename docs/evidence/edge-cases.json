@@ -3,7 +3,7 @@
     "status": "pass",
     "track": 1,
     "offset_ms": 3957,
-    "transcript_id": "a92bb0592df3d0e06e87f4a73a9d7cc4"
+    "transcript_id": "7999d57281380f498e3dcd2f786ef5a5"
   },
   "cancel_commit_race": [
     {
@@ -22,7 +22,7 @@
       "delay_seconds": 5,
       "accepted_state": "completed",
       "final_state": "completed",
-      "transcript_id": "19a1ca5d1ecbcfc1dea535f972cf1686"
+      "transcript_id": "a6d3aa639456693b00ce8986f7d66491"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "source_commit": "d9d0d7c26526000cb2ab0d4908efb6c58945826b",
+  "image_id": "74b449c6b159e2ec1db8775e62b5d6e564e09cb95fdd2302b022adfa737ba0d0",
+  "base_image_digest": "sha256:751a74122a1b62e98c3883e7f516209a2f8dfca69fcafc1452f59c4f6ce459ce",
+  "network": "none",
+  "studio_present_in_environment": false,
+  "checks": [
+    "C++26 configure/build",
+    "CTest",
+    "real CPU ASR",
+    "MCP stdio and Streamable HTTP through official SDK client",
+    "installation to independent prefix"
+  ],
+  "mcp_evidence": "container-mcp.json",
+  "log": "container-verification.log"
+}

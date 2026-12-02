@@ -42,7 +42,7 @@ jobs:
             docs/evidence/ci-smoke.json
             ssak-linux-cpu-dev.tar.gz
   stable-gate:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
     needs: native
     runs-on: ubuntu-latest
     steps:

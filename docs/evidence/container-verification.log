@@ -1,0 +1,49 @@
+g++ (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cmake version 4.3.0
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/build/release
+[1/28] Generating CXX dyndep file CMakeFiles/ssak_speakers.dir/CXX.dd
+[2/22] Scanning /work/src/core.cpp for CXX dependencies
+[3/22] Scanning /work/src/system.cpp for CXX dependencies
+[4/22] Generating CXX dyndep file CMakeFiles/ssak_core.dir/CXX.dd
+[5/22] Scanning /work/interfaces/rest/main.cpp for CXX dependencies
+[6/22] Scanning /work/interfaces/cli/main.cpp for CXX dependencies
+[7/22] Scanning /work/tests/core_tests.cpp for CXX dependencies
+[8/22] Building CXX object CMakeFiles/ssak_core.dir/src/system.cpp.o
+[9/22] Generating CXX dyndep file CMakeFiles/ssakd.dir/CXX.dd
+[10/22] Generating CXX dyndep file CMakeFiles/ssak.dir/CXX.dd
+[11/22] Generating CXX dyndep file CMakeFiles/legacy_speakers_tests.dir/CXX.dd
+[12/20] Generating CXX dyndep file CMakeFiles/core_tests.dir/CXX.dd
+[13/20] Building CXX object CMakeFiles/ssak_core.dir/src/core.cpp.o
+[14/20] Linking CXX static library libssak_core.a
+[15/20] Building CXX object CMakeFiles/ssakd.dir/interfaces/rest/main.cpp.o
+[16/20] Building CXX object CMakeFiles/core_tests.dir/tests/core_tests.cpp.o
+[17/20] Linking CXX executable ssakd
+[18/20] Linking CXX executable core_tests
+[19/20] Building CXX object CMakeFiles/ssak.dir/interfaces/cli/main.cpp.o
+[20/20] Linking CXX executable ssak
+Test project /work/build/release
+    Start 1: legacy_speakers
+1/2 Test #1: legacy_speakers ..................   Passed    0.00 sec
+    Start 2: core
+2/2 Test #2: core .............................   Passed    0.30 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.30 sec
+{"fixtures": 9, "directory": "/work/local/fixtures"}
+ssakd listening on loopback port 35717
+-- Install configuration: "Release"
+-- Installing: /tmp/ssak-installed/bin/ssak
+-- Installing: /tmp/ssak-installed/bin/ssakd
+-- Installing: /tmp/ssak-installed/share/ssak/adapters
+-- Installing: /tmp/ssak-installed/share/ssak/adapters/asr_worker.py
+-- Installing: /tmp/ssak-installed/share/ssak/mcp
+-- Installing: /tmp/ssak-installed/share/ssak/mcp/bridge.py

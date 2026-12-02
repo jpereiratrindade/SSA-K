@@ -2,7 +2,7 @@
   "status": "pass",
   "fixture": "synthetic, no real persons",
   "human_identity_acceptance": false,
-  "transcript_id": "0ea09d0eb86a220100383e0cc81a234d",
+  "transcript_id": "ecb644d7bbf6d604d400ea0a8beac62b",
   "reference_count": 4,
   "matching": {
     "method": "campplus_confirmed_samples_v1",
@@ -20,7 +20,7 @@
       },
       {
         "label": "synthetic-b",
-        "minimum_reference_similarity": 0.7431450226925485,
+        "minimum_reference_similarity": 0.7483895623688124,
         "reason": "ready",
         "sample_count": 2,
         "usable": true

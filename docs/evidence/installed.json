@@ -1,7 +1,7 @@
 {
   "status": "pass",
   "installed_prefix": "local/install",
-  "startup_seconds": 1.702,
+  "startup_seconds": 1.705,
   "doctor": {
     "asr": {
       "device": "cpu",
@@ -28,7 +28,7 @@
     "readiness": true,
     "single_writer": true
   },
-  "transcript_id": "5e2ef4aa01d62e759f161915504a2310",
-  "digest": "fe6eb69d8ea62d13369e9a23d036cb74a4a4445d96d34e60f4cfca6626b740d0",
+  "transcript_id": "b0048719ec7ec5fb12d456b0a5652a60",
+  "digest": "b6d6414eb024c13a1bea491f3be7511f03854414cd7a9ba605dc1681c7fa742a",
   "studio_services_used": false
 }

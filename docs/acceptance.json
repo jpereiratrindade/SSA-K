@@ -1,0 +1,93 @@
+{
+  "version": "0.1.0-dev",
+  "date": "2026-12-02",
+  "tested_implementation_commit": "d9d0d7c26526000cb2ab0d4908efb6c58945826b",
+  "release_allowed": false,
+  "criteria": {
+    "A01": {
+      "status": "pass",
+      "description": "Clone independente e contêiner Fedora 44: GCC 16.2.1, CMake 4.3, C++26 sem downgrade.",
+      "evidence": "clean-test.log; container-verification.log"
+    },
+    "A02": {
+      "status": "pass",
+      "description": "Fala portuguesa real CML-TTS, Whisper small CPU local; quatro exportações e JSON Schema validados.",
+      "evidence": "integration.json; schema-validation.json; fixtures.json"
+    },
+    "A03": {
+      "status": "pass",
+      "description": "Vídeo de câmera e fala humana reais JFK Library, domínio público; áudio atrasado 2000 ms preservado. Seleção da segunda faixa em fixture de duas faixas e vídeo sem áudio testados.",
+      "evidence": "recorded-video.json; recorded-video-source.json; integration.json; edge-cases.json"
+    },
+    "A04": {
+      "status": "blocked",
+      "description": "Diarização real sherpa/Nemotron passou. Identificação e revisão completas com referências sintéticas passaram. Validação com referências humanas especificamente consentidas aguarda indicação do usuário; licença pública não foi tratada como consentimento biométrico.",
+      "evidence": "nemotron.json; identity-synthetic.json; integration.json"
+    },
+    "A05": {
+      "status": "pass",
+      "description": "CLI, REST/httpx e cliente oficial MCP independente submetem e recuperam resultados reais. Stdio e Streamable HTTP negociaram 2025-11-25.",
+      "evidence": "mcp-probe.json; ci-smoke.json; container-mcp.json"
+    },
+    "A06": {
+      "status": "pass",
+      "description": "CLI/REST e ambos transportes MCP recuperam o mesmo ID e SHA-256; erros de domínio preservados.",
+      "evidence": "integration.json; mcp-probe.json"
+    },
+    "A07": {
+      "status": "pass",
+      "description": "Acervo e revisão recuperados após reinício e backup restaurado em diretório novo; queda durante inferência produz failed/INTERRUPTED.",
+      "evidence": "recovery.json"
+    },
+    "A08": {
+      "status": "pass",
+      "description": "Cancelamento queued/running, cancelamento antes e depois de terminal confirmado, falha de worker e falta de modelo exercitados com processos reais.",
+      "evidence": "integration.json; edge-cases.json; recovery.json"
+    },
+    "A09": {
+      "status": "pass",
+      "description": "Oito submissões simultâneas idempotentes retornaram um job; payload divergente e revisão concorrente retornaram 409; original intacto.",
+      "evidence": "integration.json"
+    },
+    "A10": {
+      "status": "pass",
+      "description": "Hash íntegro, adulteração de artefato, fonte ausente e perfil desconhecido distinguem os estados. Cadeia de revisão verificada.",
+      "evidence": "integration.json; resource-limits.json; identity-synthetic.json"
+    },
+    "A11": {
+      "status": "pass",
+      "description": "ACL por proprietário, bearer inválido, Host/Origin, traversal, symlink, MIME, consentimento, limite de upload/armazenamento/janela e dependências testados.",
+      "evidence": "integration.json; resource-limits.json; identity-synthetic.json"
+    },
+    "A12": {
+      "status": "pass",
+      "description": "Lote com falha explícita e manifesto persistido. Um transcript e um manifesto foram registrados e recuperados no RRS-W real em acervo isolado.",
+      "evidence": "integration.json; rrsw-consumer.json"
+    },
+    "A13": {
+      "status": "pass",
+      "description": "Teste C++ legado transportado passou; 7 testes de jobs/histórico e 14 de transcrição/speakers legados passaram; domínio aplicado em novas regressões REST. Studio segue limpo.",
+      "evidence": "source-hashes.json; legacy-speakers.log; legacy-python-venv.log; legacy-transcript-speakers.log; integration.json"
+    },
+    "A14": {
+      "status": "pass",
+      "description": "RSS, carga de modelo, duas execuções CPU, RTF e WER/CER contra referência humana pública. WER PT e DER não calculados sem anotação; VRAM não aplicável. Sem modelo residente: repetição mede cache de filesystem, não warm ASR residente.",
+      "evidence": "metrics.json; installed.json; toolchain.json"
+    },
+    "A15": {
+      "status": "pass",
+      "description": "Binários instalados e executados em prefixo independente, doctor honesto; contêiner sem rede e sem Studio executou ASR e protocolos. Units systemd fornecidos; nenhum serviço do host foi parado ou ativado.",
+      "evidence": "installed.json; install.log; container.json; container-verification.log"
+    }
+  },
+  "remaining_blockers": [
+    "A04: referências humanas com autorização específica e validação da identificação"
+  ],
+  "not_claimed": [
+    "ROCm/GPU validado",
+    "ASR Transformers validado neste ambiente",
+    "OAuth/TLS para exposição remota",
+    "CI executado em GitHub Actions",
+    "release ou tag estável publicado"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "CMakeLists.txt": "81a7b69530232762cb3ede295444f90c875d2b5629352bd0254aff980b487f91",
+  "adapters/asr_worker.py": "4c8d45bb58beb5732e17389a922f3fd9fb20506ab77dcad3a6695a424ff1d959",
+  "adapters/requirements.txt": "aa6f406e7379ddd19e15129e35388a6b60b0b08f03ecfa2873075c0787143245",
+  "include/ssak/core.hpp": "423c6c676ffae2e98cdc4d942064fc61b8b91754e62a2c1048f42d9050f8d95c",
+  "interfaces/cli/main.cpp": "06bfc2d1eab9751fc4e589c5a71a5400864c7fe5972dad2ad0be4e9fd5694e0a",
+  "interfaces/mcp/bridge.py": "81c82036aae2eca15a452d20cb7e02da182ab3c6ab8a4eda50e27bde3c7c2e12",
+  "interfaces/mcp/requirements.txt": "3d2ebc14743db37d7b7a1319596eeab124b50e4f5cc84f4d3f3b3a795f28c6ba",
+  "interfaces/rest/main.cpp": "57eb5f9f6adc4b40161b347ec5e9be7fbb4947ae10611ede659f8a99e45d05b0",
+  "src/core.cpp": "be489e544c9d6cbde42045982acc3b8e87aed06d0ebeead0482b843d684f4abf",
+  "src/system.cpp": "461a3e08f7161734a9f228d353220ef7998c6586856582c44aa3bae41901f0c9"
+}

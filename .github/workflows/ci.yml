@@ -7,17 +7,16 @@ jobs:
     runs-on: ubuntu-latest
     container: fedora:44
     strategy:
+      fail-fast: false
       matrix:
         preset: [release, sanitizers]
     steps:
       - uses: actions/checkout@v4
-      - name: Explicit toolchain and dependencies
+      - name: Explicit toolchain and sanitizer runtimes
         run: |
-          dnf -y install gcc-c++ cmake ninja-build sqlite-devel openssl-devel json-devel ffmpeg-free python3 python3-pip git
-          test "$(g++ -dumpfullversion | cut -d. -f1)" = 16
-          g++ --version
-          cmake --version
-          pkg-config --modversion sqlite3 openssl
+          mkdir -p docs/evidence/consolidation
+          sh scripts/ci_toolchain.sh > docs/evidence/consolidation/toolchain-${{ matrix.preset }}.log 2>&1 || { cat docs/evidence/consolidation/toolchain-${{ matrix.preset }}.log; exit 1; }
+          cat docs/evidence/consolidation/toolchain-${{ matrix.preset }}.log
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel 2
       - run: ctest --preset ${{ matrix.preset }} --output-on-failure
@@ -38,6 +37,7 @@ jobs:
         with:
           name: ssak-${{ matrix.preset }}
           path: |
+            docs/evidence/consolidation/toolchain-${{ matrix.preset }}.log
             build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
             docs/evidence/ci-smoke.json
             ssak-linux-cpu-dev.tar.gz

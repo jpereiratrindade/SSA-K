@@ -1,0 +1,9 @@
+Test project /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/build/sanitizers
+    Start 1: legacy_speakers
+1/2 Test #1: legacy_speakers ..................   Passed    0.03 sec
+    Start 2: core
+2/2 Test #2: core .............................   Passed    0.32 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.36 sec

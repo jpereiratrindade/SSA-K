@@ -1,5 +1,5 @@
 FROM registry.fedoraproject.org/fedora:44
-RUN dnf -y install gcc-c++ cmake ninja-build sqlite-devel openssl-devel json-devel ffmpeg-free python3 python3-pip git procps-ng && dnf clean all
+RUN dnf -y install gcc-c++ libasan libubsan cmake ninja-build sqlite-devel openssl-devel json-devel ffmpeg-free python3 python3-pip git procps-ng && dnf clean all
 RUN python3 -m venv /opt/ssak-python
 COPY adapters/requirements.txt /tmp/asr-requirements.txt
 COPY interfaces/mcp/requirements.txt /tmp/mcp-requirements.txt

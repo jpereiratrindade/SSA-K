@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -19,6 +20,7 @@ import jsonschema
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--config', type=Path, required=True)
 p.add_argument('--long-media', type=Path)
+p.add_argument('--diarization-check', action='store_true', help='Use configured real native diarization helper')
 p.add_argument('--rrsk', type=Path); p.add_argument('--rrsw', type=Path)
 p.add_argument('--out', type=Path, required=True)
 a = p.parse_args()
@@ -84,6 +86,23 @@ with tempfile.TemporaryDirectory(prefix='ssak-consolidation-') as temp:
                         if seg['utf8_byte_start'] is not None:
                             assert h['text_utf8'].encode()[seg['utf8_byte_start']:seg['utf8_byte_end']].decode() == seg['text']
             result['checks']['exports'] = exports
+            if a.diarization_check:
+                job=call('POST','/v1/jobs',json={'media_id':t['source']['media_id'],'language':'pt','diarization':True,'expected_speakers':2})
+                started=time.monotonic()
+                while job['state'] in ('queued','running'):
+                    assert time.monotonic()-started<300
+                    time.sleep(.1);job=call('GET','/v1/jobs/'+job['job_id'])
+                assert job['state']=='completed',job
+                diar=call('GET','/v1/transcripts/'+job['transcript_id'])
+                text=call('GET','/v1/transcripts/'+job['transcript_id']+'/export',params={'format':'txt'})
+                if '[Voz ' not in text['content']:
+                    (root/'local/diar-export-debug.json').write_text(json.dumps(diar,ensure_ascii=False,indent=2))
+                assert '[Voz ' in text['content'],text['warnings']
+                plain=re.sub(r'\[Voz [^\]]*\] ', '', text['content'])
+                assert ' '.join(plain.split())==' '.join(diar['asr']['text'].split()),'Diarized export lost words'
+                assert len(diar['speaker_analysis']['diarization']['clusters'])==2
+                result['checks']['real_diarized_export']={'status':'pass','transcript_id':diar['transcript_id'],'clusters':2,'segments':len(diar['segments']),'txt_sha256':text['content_sha256'],'speaker_labels_present':True,'recognized_words_preserved':True,'warnings':text['warnings']}
+
             # Review text only: no claim of real human identity without authorized references.
             call('POST', f'/v1/transcripts/{tid}/reviews', json={'base_version': 0, 'reason': 'Isolated export regression', 'changes': [{'segment_id': t['segments'][0]['segment_id'], 'text': 'REVISÃO DE TESTE'}]})
             latest = call('GET', f'/v1/transcripts/{tid}/export', params={'format':'txt','version':-1})

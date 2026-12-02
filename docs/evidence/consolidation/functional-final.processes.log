@@ -1,17 +1,17 @@
-ssakd listening on loopback port 56947
+ssakd listening on loopback port 48319
 {
   "contract": "rrsk/0.1",
   "initialized": true,
-  "store": "/tmp/ssak-consolidation-_vwgjjnp/rrsk"
+  "store": "/tmp/ssak-consolidation-lk69uufg/rrsk"
 }
-rrsk REST API (rrsk/0.1) listening on http://127.0.0.1:40577 (store: /tmp/ssak-consolidation-_vwgjjnp/rrsk)
+rrsk REST API (rrsk/0.1) listening on http://127.0.0.1:45421 (store: /tmp/ssak-consolidation-lk69uufg/rrsk)
 RRS-Workbench v0.1.0
-  URL:        http://127.0.0.1:36005
-  RRS-K:      http://127.0.0.1:40577
+  URL:        http://127.0.0.1:52951
+  RRS-K:      http://127.0.0.1:45421
   Modo:       read+ingest
   Max body:   16 MiB
-  Ingest dir: /tmp/ssak-consolidation-_vwgjjnp/ingest
+  Ingest dir: /tmp/ssak-consolidation-lk69uufg/ingest
   RRS-K bin:  /run/media/jpereiratrindade/labeco10T/dev/cpp/RRS-K/build-release/rrsk
   Web dir:    /run/media/jpereiratrindade/labeco10T/dev/cpp/RRS-Workbench/web
-{"items": 1, "posted": true, "output": "/tmp/ssak-consolidation-_vwgjjnp/individual"}
-{"items": 2, "posted": true, "output": "/tmp/ssak-consolidation-_vwgjjnp/collective"}
+{"items": 1, "posted": true, "output": "/tmp/ssak-consolidation-lk69uufg/individual"}
+{"items": 2, "posted": true, "output": "/tmp/ssak-consolidation-lk69uufg/collective"}

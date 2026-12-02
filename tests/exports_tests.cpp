@@ -16,9 +16,17 @@ int main() {
   check(export_transcript(t,"txt")["content"]=="Olá, pessoal! Palavra sem tempo.","untimed words lost");
   t["segments"][0]["speaker_id"]="voice-1"; t["segments"][1]["speaker_id"]="voice-1";
   for(auto &s:t["segments"]) s["identity_suggestion"]={{"status","suggested"},{"label","Ana"}};
+  t["segments"][0]["text"]=" Olá,";
   auto txt=export_transcript(t,"txt")["content"].get<std::string>();
   check(txt=="[Voz voice-1; Ana (sugestão não confirmada)] Olá, pessoal! Palavra sem tempo.","speaker turns or fidelity");
   check(export_transcript(t,"srt")["content"].get<std::string>().contains("não confirmada"),"suggestion missing from SRT");
+  auto merged=t;
+  merged["asr"]["text"]="Olá, muito pessoal! Palavra sem tempo.";
+  merged["segments"]=json::array({merged["segments"][0]});
+  merged["segments"][0]["text"]=" Olá, pessoal!";
+  check(export_transcript(merged,"txt")["content"]=="[Voz voice-1; Ana (sugestão não confirmada)] Olá, muito pessoal! Palavra sem tempo.","untimed word inside merged turn lost voice labels");
+  auto same=project_review_text(merged,merged["segments"]);
+  check(same && *same==merged["asr"]["text"].get<std::string>(),"identity review lost untimed word inside turn");
   t["selected_review"]={{"version",2},{"integrity",{{"content_sha256","review"}}}};
   t["segments"][0]["text"]="Bom";t["segments"][1]["text"]=" dia.";
   for(auto &s:t["segments"]) s["identity_confirmation"]={{"status","confirmed"},{"label","Beatriz"}};

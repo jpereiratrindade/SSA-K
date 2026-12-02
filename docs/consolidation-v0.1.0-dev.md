@@ -116,7 +116,7 @@ ctest --preset release --output-on-failure
 cmake --build --preset sanitizers --parallel 2
 ctest --preset sanitizers --output-on-failure
 .venv/bin/python scripts/consolidation_smoke.py \
-  --config /absolute/config.json \
+  --config /absolute/config.json --diarization-check \
   --long-media local/fixtures/meeting-ptbr-30min.mp3 \
   --rrsk /absolute/rrsk --rrsw /absolute/rrsw \
   --out local/reproduced-functional.json
@@ -150,3 +150,12 @@ O ensaio longo acima corresponde à implementação base `f63a3a5`; a correção
 revisões é coberta por CTest e pelo [ensaio funcional final separado](evidence/consolidation/functional-final.json),
 com CLI, REST, MCP stdio/HTTP e registro/recuperação no RRS-W reais.
 Esse ensaio registra hashes dos fontes efetivamente executados.
+
+
+O ensaio funcional final também verifica diarização nativa real na amostra
+portuguesa: dois grupos, 15 segmentos, rótulos presentes e todas as palavras
+reconhecidas preservadas. Um segmento agrupado omitia de seus timestamps uma
+palavra existente no texto completo; o renderer agora alinha palavras inteiras e
+inclui a palavra no intervalo/voz adjacentes, com aviso explícito de aproximação.
+A regressão cobre ainda o espaço inicial presente nos chunks do Whisper e ausente
+no texto completo. Não houve identificação vocal com referências humanas.

@@ -1,8 +1,32 @@
 #include "ssak/core.hpp"
 #include <format>
 #include <cctype>
+#include <sstream>
 namespace ssak {
 namespace {
+std::string trim(const std::string &s) {
+  const auto a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
+  return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+}
+std::optional<std::pair<size_t, size_t>> find_span(const std::string &text,
+                                                const std::string &segment, size_t cursor) {
+  auto word = [](unsigned char c) { return c >= 128 || std::isalnum(c) || c == '_'; };
+  std::istringstream tokens(segment);
+  std::string token;
+  size_t begin = std::string::npos, end = cursor;
+  while (tokens >> token) {
+    auto pos = text.find(token, end);
+    while (pos != std::string::npos &&
+           ((word(token.front()) && pos && word(text[pos - 1])) ||
+            (word(token.back()) && pos + token.size() < text.size() && word(text[pos + token.size()]))))
+      pos = text.find(token, pos + 1);
+    if (pos == std::string::npos) return std::nullopt;
+    if (begin == std::string::npos) begin = pos;
+    end = pos + token.size();
+  }
+  if (begin == std::string::npos) return std::nullopt;
+  return std::pair{begin, end};
+}
 std::string label(const json &s) {
   std::string out;
   if (s.contains("speaker_id") && s["speaker_id"].is_string())
@@ -41,23 +65,13 @@ std::optional<std::string> project_review_text(const json &original, const json 
     if (old.at("segment_id") != reviewed[i].at("segment_id")) return std::nullopt;
     auto before = old.at("text").get<std::string>();
     auto after = reviewed[i].at("text").get<std::string>();
-    // Surrounding whitespace belongs to the original document. Match the words
-    // even when the engine trimmed only its document-level leading whitespace.
-    auto trim = [](const std::string &s) {
-      const auto a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
-      return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
-    };
-    before = trim(before); after = trim(after);
-    if (before.empty()) return std::nullopt;
-    auto word = [](unsigned char c) { return c >= 128 || std::isalnum(c) || c == '_'; };
-    auto pos = text.find(before, cursor);
-    while (pos != std::string::npos &&
-           ((word(before.front()) && pos && word(text[pos - 1])) ||
-            (word(before.back()) && pos + before.size() < text.size() && word(text[pos + before.size()]))))
-      pos = text.find(before, pos + 1);
-    if (pos == std::string::npos) return std::nullopt;
-    out += text.substr(cursor, pos - cursor) + after;
-    cursor = pos + before.size();
+    const auto span = find_span(text, before, cursor);
+    if (!span) return std::nullopt;
+    const auto [begin, end] = *span;
+    // An unchanged timed segment retains words omitted from its word timestamps.
+    out += text.substr(cursor, begin - cursor);
+    out += trim(before) == trim(after) ? text.substr(begin, end - begin) : trim(after);
+    cursor = end;
   }
   return out + text.substr(cursor);
 }
@@ -71,15 +85,19 @@ json export_transcript(const json &view, const std::string &format) {
                                  : view.value("asr", json::object()).value("text", "");
   const bool full_text_available = !reviewed || projected;
   size_t cursor = 0;
-  bool aligned = full_text_available && !original.empty();
+  bool aligned = full_text_available && !original.empty(), expanded = false;
   std::vector<std::string> texts;
   for (const auto &s : segments) {
-    auto text = s.at("text").get<std::string>();
+    const auto text = s.at("text").get<std::string>();
     if (aligned) {
-      auto pos = original.find(text, cursor);
-      // Engines may trim whitespace in segments; preserve the original when matching.
-      if (pos == std::string::npos) { aligned = false; }
-      else { texts.push_back(original.substr(cursor, pos + text.size() - cursor)); cursor = pos + text.size(); }
+      const auto span = find_span(original, text, cursor);
+      if (!span) aligned = false;
+      else {
+        const auto [begin, end] = *span;
+        expanded |= original.substr(begin, end - begin) != trim(text);
+        texts.push_back(original.substr(cursor, end - cursor));
+        cursor = end;
+      }
     }
   }
   if (aligned && !texts.empty()) texts.back() += original.substr(cursor);
@@ -88,6 +106,8 @@ json export_transcript(const json &view, const std::string &format) {
     for (const auto &s : segments) texts.push_back(s.at("text"));
   }
   json warnings = json::array();
+  if (aligned && expanded)
+    warnings.push_back("UNTIMED_WORDS_INCLUDED_WITH_ADJACENT_SEGMENT_TIMING_AND_VOICE");
   if (reviewed && !projected)
     warnings.push_back("REVIEW_TEXT_ALIGNMENT_UNAVAILABLE_SEGMENTS_ONLY_ORIGINAL_TEXT_IN_JSON");
   if (format == "handoff") {

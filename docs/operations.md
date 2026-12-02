@@ -91,7 +91,12 @@ preservando palavras sem timestamp entre segmentos. Se esse mapeamento falhar,
 a exportação da revisão usa os segmentos e avisa; o texto original integral
 continua no JSON imutável. Texto explicitamente substituído não é reintroduzido.
 Sugestões aparecem como não confirmadas; confirmação exige revisão autenticada.
-Se o alinhamento literal falhar, TXT preserva o original e emite aviso em vez de
+O alinhamento acompanha palavras inteiras, incluindo separadores iniciais
+removidos pelo texto completo e palavras sem timestamp dentro de um segmento
+agrupado. Estas últimas mantêm o intervalo e a voz adjacentes, com aviso explícito
+`UNTIMED_WORDS_INCLUDED_WITH_ADJACENT_SEGMENT_TIMING_AND_VOICE`; não recebem
+novas âncoras precisas nem confirmação automática de identidade.
+Se o alinhamento falhar, TXT preserva o original e emite aviso em vez de
 atribuir texto à voz errada. SRT/VTT usam uma legenda abrangente com o texto
 integral e aviso, sem atribuição vocal, nesse caso. Sem âncoras disponíveis,
 a resposta avisa para usar TXT/JSON. O JSON original permanece imutável.

@@ -808,6 +808,8 @@ json Core::selected(const std::string &o, const json &t, int version) {
                             {"author", r["author"]},
                             {"created_at", r["created_at"]},
                             {"integrity", r["integrity"]}};
+  if (auto text = project_review_text(t, r["segments"]))
+    out["selected_review"]["text_utf8"] = *text;
   return out;
 }
 json Core::call(const std::string &o, const std::string &op, const json &a,

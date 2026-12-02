@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "run_url": "https://github.com/jpereiratrindade/SSA-K/actions/runs/46929163139",
+  "commit": "fa62c9b9e6f76a637dacdc6e2361aa4f25e166f4",
+  "jobs": {
+    "native (sanitizers)": "success",
+    "native (release)": "success",
+    "stable-gate": "skipped"
+  },
+  "files_sha256": {
+    "ssak-sanitizers/toolchain-sanitizers.log": "5e487bd0faed88ebce2cbed0b792ca36c6a8ab005655815862e83bbd4239b31f",
+    "ssak-sanitizers/ctest-sanitizers.log": "5aac927ec601b0ae0cf2a2bafdeefd933774b0ef8e5157c43c1c0aaabe35ffd5",
+    "ssak-cpu-package/ssak-linux-cpu-dev.tar.gz": "000dda1534196d1abbca428211c591aba141776c784d0f391861adafeb5c8914",
+    "ssak-release/toolchain-release.log": "3058d466a1b22b53106f263a963f7caa37e4a116ff8a4b136b39da117cd0d8cb",
+    "ssak-release/ctest-release.log": "1f20e9cd031afde80174aecfcf56019b9763433e55e84afaf7bcc5652d124b4e",
+    "ssak-cpu-package/docs/evidence/ci-smoke.json": "0679779988a0140f1e122097b9a54b8a43f6928e6223535d753aca75ac98560f"
+  },
+  "sanitizers_has_only_own_logs": true
+}

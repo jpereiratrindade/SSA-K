@@ -86,7 +86,10 @@ o acervo e encerra seus próprios processos. Nenhum acervo existente é alterado
 
 O TXT usa o texto integral reconhecido no original, inclusive palavras sem
 intervalo temporal, e agrupa segmentos por interlocutor quando alinháveis.
-Revisões usam somente os segmentos revisados; não reintroduzem texto removido.
+Revisões aplicam as alterações aos intervalos de texto alinháveis do original,
+preservando palavras sem timestamp entre segmentos. Se esse mapeamento falhar,
+a exportação da revisão usa os segmentos e avisa; o texto original integral
+continua no JSON imutável. Texto explicitamente substituído não é reintroduzido.
 Sugestões aparecem como não confirmadas; confirmação exige revisão autenticada.
 Se o alinhamento literal falhar, TXT preserva o original e emite aviso em vez de
 atribuir texto à voz errada. SRT/VTT usam uma legenda abrangente com o texto

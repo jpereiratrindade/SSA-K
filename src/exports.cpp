@@ -1,5 +1,6 @@
 #include "ssak/core.hpp"
 #include <format>
+#include <cctype>
 namespace ssak {
 namespace {
 std::string label(const json &s) {
@@ -29,14 +30,48 @@ void append(std::string &out, const std::string &text) {
   out += text;
 }
 }
+std::optional<std::string> project_review_text(const json &original, const json &reviewed) {
+  const auto text = original.value("asr", json::object()).value("text", "");
+  if (text.empty() || original.at("segments").size() != reviewed.size())
+    return std::nullopt;
+  std::string out;
+  size_t cursor = 0;
+  for (size_t i = 0; i < reviewed.size(); ++i) {
+    const auto &old = original["segments"][i];
+    if (old.at("segment_id") != reviewed[i].at("segment_id")) return std::nullopt;
+    auto before = old.at("text").get<std::string>();
+    auto after = reviewed[i].at("text").get<std::string>();
+    // Surrounding whitespace belongs to the original document. Match the words
+    // even when the engine trimmed only its document-level leading whitespace.
+    auto trim = [](const std::string &s) {
+      const auto a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
+      return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+    };
+    before = trim(before); after = trim(after);
+    if (before.empty()) return std::nullopt;
+    auto word = [](unsigned char c) { return c >= 128 || std::isalnum(c) || c == '_'; };
+    auto pos = text.find(before, cursor);
+    while (pos != std::string::npos &&
+           ((word(before.front()) && pos && word(text[pos - 1])) ||
+            (word(before.back()) && pos + before.size() < text.size() && word(text[pos + before.size()]))))
+      pos = text.find(before, pos + 1);
+    if (pos == std::string::npos) return std::nullopt;
+    out += text.substr(cursor, pos - cursor) + after;
+    cursor = pos + before.size();
+  }
+  return out + text.substr(cursor);
+}
 json export_transcript(const json &view, const std::string &format) {
   std::string out;
   const auto &segments = view.at("segments");
   const bool reviewed = view.contains("selected_review");
   // Match against immutable ASR text so words without timing are never discarded.
-  const auto original = view.value("asr", json::object()).value("text", "");
+  const bool projected = reviewed && view["selected_review"].contains("text_utf8");
+  const auto original = projected ? view["selected_review"]["text_utf8"].get<std::string>()
+                                 : view.value("asr", json::object()).value("text", "");
+  const bool full_text_available = !reviewed || projected;
   size_t cursor = 0;
-  bool aligned = !reviewed && !original.empty();
+  bool aligned = full_text_available && !original.empty();
   std::vector<std::string> texts;
   for (const auto &s : segments) {
     auto text = s.at("text").get<std::string>();
@@ -53,6 +88,8 @@ json export_transcript(const json &view, const std::string &format) {
     for (const auto &s : segments) texts.push_back(s.at("text"));
   }
   json warnings = json::array();
+  if (reviewed && !projected)
+    warnings.push_back("REVIEW_TEXT_ALIGNMENT_UNAVAILABLE_SEGMENTS_ONLY_ORIGINAL_TEXT_IN_JSON");
   if (format == "handoff") {
     auto txt = export_transcript(view, "txt");
     json source = json::object();
@@ -99,14 +136,17 @@ json export_transcript(const json &view, const std::string &format) {
       {"source", source}, {"processing", processing}, {"segments", anchors},
       {"text_utf8", body}, {"text_sha256", txt["content_sha256"]},
       {"warnings", txt["warnings"]}, {"media_included", false}, {"biometric_references_included", false}};
-    if (reviewed) handoff["selected_review"] = view["selected_review"];
+    if (reviewed) {
+      handoff["selected_review"] = view["selected_review"];
+      handoff["selected_review"].erase("text_utf8");
+    }
     handoff["provenance_sha256"] = sha(canonical(handoff));
     out = handoff.dump();
   } else if (format == "json") out = view.dump();
   else if (format == "txt") {
     bool labeled = false;
     for (const auto &s : segments) labeled |= !label(s).empty();
-    if (!reviewed && !original.empty() && (!labeled || !aligned)) {
+    if (full_text_available && !original.empty() && (!labeled || !aligned)) {
       out = original;
       if (labeled && !aligned) warnings.push_back("SPEAKER_TEXT_ALIGNMENT_UNAVAILABLE_USE_JSON");
     } else {
@@ -124,7 +164,7 @@ json export_transcript(const json &view, const std::string &format) {
     }
   } else if (format == "srt" || format == "vtt") {
     if (format == "vtt") out = "WEBVTT\n\n";
-    if (!reviewed && !original.empty() && !aligned && !segments.empty()) {
+    if (full_text_available && !original.empty() && !aligned && !segments.empty()) {
       int64_t begin = segments[0].at("start_ms"), end = segments[0].at("end_ms");
       for (const auto &s : segments) {
         begin = std::min(begin, s.at("start_ms").get<int64_t>());

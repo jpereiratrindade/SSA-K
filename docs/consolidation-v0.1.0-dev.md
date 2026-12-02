@@ -19,7 +19,9 @@ com profundidade limitada não os mostrou; a conferência completa confirmou sua
 presença. O perfil sanitizers carregava um smoke antigo do checkout. O workflow
 foi ajustado para salvar também o output de CTest em caminho explícito, limpar
 o smoke antes do job e publicar o pacote/smoke somente pelo perfil Release.
-Não se usa um artefato antigo como evidência de novo teste.
+Não se usa um artefato antigo como evidência de novo teste. A
+[conferência do run seguinte](evidence/consolidation/ci-artifacts.json) confirmou
+os logs explícitos e a separação do pacote/smoke, com os dois perfis aprovados.
 
 ## Resultados e limites
 
@@ -139,3 +141,12 @@ não chama systemctl; a ativação operacional exige decisão do operador.
 
 Princípios preservados: simples e leve; sempre pronto; sempre incompleto.
 Funcionalidade demonstrada hoje, limitações identificadas para evoluir amanhã.
+
+Uma regressão adicional cobre revisões que alteram segmentos ou confirmam voz:
+palavras sem timestamp entre segmentos continuam no texto projetado da revisão.
+O mapeamento exige correspondência de palavras inteiras; se falhar, a resposta
+avisa explicitamente e mantém o original integral disponível no JSON.
+O ensaio longo acima corresponde à implementação base `f63a3a5`; a correção de
+revisões é coberta por CTest e pelo [ensaio funcional final separado](evidence/consolidation/functional-final.json),
+com CLI, REST, MCP stdio/HTTP e registro/recuperação no RRS-W reais.
+Esse ensaio registra hashes dos fontes efetivamente executados.

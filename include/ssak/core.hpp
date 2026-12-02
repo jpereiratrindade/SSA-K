@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <nlohmann/json.hpp>
 #include <sqlite3.h>
 #include <thread>
@@ -32,6 +33,7 @@ void atomic_write(const fs::path &, std::string_view);
 process(const std::vector<std::string> &,
         const std::function<bool()> &cancel = {}, int timeout = 1800,
         std::string_view input = {});
+[[nodiscard]] std::optional<std::string> project_review_text(const json &, const json &);
 [[nodiscard]] json export_transcript(const json &, const std::string &);
 struct Config {
   fs::path data, imports, worker, model, diar_models, helpers, neural_model;

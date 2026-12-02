@@ -1,0 +1,18 @@
+{
+  "schema": "ssak.public-meeting-fixture/1",
+  "source_url": "https://www.divinopolis.mg.leg.br/institucional/audios/reunioes-ordinarias/ano-2025/maio/26o%20Reuniao%20Ordinaria%2013%20%20de%20maio%20de%202025.mp3",
+  "source_page": "https://www.divinopolis.mg.leg.br/institucional/audios/reunioes-ordinarias/ano-2025/maio/26o%20Reuniao%20Ordinaria%2013%20%20de%20maio%20de%202025.mp3/view",
+  "event": "26ª Reunião Ordinária, Câmara Municipal de Divinópolis, 13/05/2025",
+  "language": "pt-BR",
+  "source_interval_seconds": [
+    600,
+    2400
+  ],
+  "transformation": "Continuous original speech; mono 16 kHz MP3 48 kbit/s. No looping or synthetic speech.",
+  "original_sha256": "3331923ebd95d0282da37c0052eaddf5bff941af2e05585dd0d2f34941aa9c5f",
+  "derived_sha256": "d5879caec79c4039c1fc8ceb97f383d7fe68774d4ff00c1bc81a60189ca1eba2",
+  "derived_bytes": 10800693,
+  "duration_seconds": 1800.0,
+  "authorization_scope": "Publicly provided legislative recording, local transcription validation only; no biometric enrollment; media not committed.",
+  "ffmpeg_version": "ffmpeg version 8.1.3 Copyright (c) 2000-2026 the FFmpeg developers"
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "source": "apps/audio/src/voice_identity.cpp",
+    "sha256": "023f58d31637282545783beb6590cb783288d7add6664240b066d6e6d14af6d0",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_diarization.cpp",
+    "sha256": "75a46a371e3ae20ec1df735dbc39b6d8d83e4a21c5f63fcc99542053f4684e73",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_quality.cpp",
+    "sha256": "2bffa913669396d17a57677f08fc9c7821c4d24be2ae8f7cdae1d99ac099cf9c",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_reference_features.cpp",
+    "sha256": "8ab048f20ce3c734dbdf885911d1619798be4bf86260a1dc4dbc390dbcf7ca79",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_turns.cpp",
+    "sha256": "9fdc0fec89ec83d4d700351f9677984a7666f7f7923fcbba2825b56af1449e57",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_context.cpp",
+    "sha256": "89c03fc46bf4ba554bfc0b800ca8cfb82614cff5d40a1ccbadbb9d45ff74fdd3",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_neural_diarization.cpp",
+    "sha256": "d13b8f735d16fc8a75b0d866fc41ac2d64854cb27ef52314e04319377f82ee99",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/src/voice_speakers.cpp",
+    "sha256": "b94136cff32bfb9b563065bca483acc7f30cc5319e0b53453e00f32014aeefef",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/include/sister_audio/voice_speakers.hpp",
+    "sha256": "846c706dcf054836b0956f632dbd113c8165a6cbb9a91398640d50324c853c7e",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/include/sister_audio/voice_quality.hpp",
+    "sha256": "1334c1b68c598569c8db3b2e8638ac04c10b246c10a20e4ba1145dc2fc5031de",
+    "identical": true
+  },
+  {
+    "source": "apps/audio/tests/VoiceSpeakersTests.cpp",
+    "sha256": "864e04009a858f425b78a1f83b40a304ad2c58ab5430a7a98a3f3845b5264a4e",
+    "identical": true
+  }
+]

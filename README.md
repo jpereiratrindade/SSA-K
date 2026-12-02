@@ -39,7 +39,8 @@ cmake --build --preset release --parallel 2
 Pesos não são baixados pelo daemon. Reutilizar snapshot local de Whisper
 CTranslate2 (model.bin, config.json, tokenizer.json e vocabulário), ou diretório
 local Transformers. Perfil CPU int8 é validado com Faster-Whisper small; o perfil
-Transformers e ROCm continuam sem validação nesta máquina. Para sherpa, diretório
+Transformers Whisper base também foi medido em CPU e AMD ROCm 7.2.1 na RX 7900 XTX.
+Resultados e limites em [consolidação operacional](docs/consolidation-v0.1.0-dev.md). Para sherpa, diretório
 com sherpa-onnx-pyannote-segmentation-3-0/model.onnx e identity-campplus.onnx.
 Nemotron usa model.gguf e helper nativo próprio. Licenças em THIRD_PARTY_NOTICES.md.
 
@@ -127,4 +128,30 @@ valores em configuração de produção. Relatórios reproduzíveis em docs/evid
 Units systemd de usuário em deployments/; instalação/ativação é escolha explícita
 do operador, não ocorre ao compilar. O CI executa unitários/sanitizers, inferência
 CPU real e MCP; gera artefato instalável. O gate estável recusa qualquer critério
-sem pass. Não foi enviada alteração a repositório remoto nem publicado release.
+sem pass. Commits e CI são publicados no GitHub; a versão permanece `0.1.0-dev`,
+sem tag estável enquanto a identificação humana autorizada estiver pendente.
+
+
+Consolidação: `device` (`cpu` ou `cuda:N`, também para ROCm), `threads`, `model`
+e `precision` (`auto`, `int8`, `float32`, `float16`, `bfloat16`) são configuráveis.
+`auto` preserva CPU int8 para CTranslate2 e escolhe float32/float16 para
+Transformers em CPU/GPU. O Python configurado deve conter o backend adequado.
+Não há fallback silencioso. Pesos CTranslate2 permanecem no perfil CPU;
+ROCm usa pesos Transformers. Residência foi avaliada no benchmark explícito;
+a operação normal continua sem modelos residentes entre jobs.
+
+Para concluir uma instalação em prefixo independente, gerar configuração e units
+com o mesmo venv (instala dependências Python explicitamente; não baixa pesos):
+
+```bash
+ssak-install-runtime --prefix /absolute/prefix \
+  --config-dir /absolute/config --unit-dir /absolute/units \
+  --data-dir /absolute/private/data --model /absolute/local/model \
+  --import-dir /absolute/authorized/imports
+```
+
+O instalador recusa sobrescrever configurações e não chama `systemctl`.
+`--venv /absolute/existing/venv` permite reutilizar um ambiente escolhido.
+A ativação das units fica a cargo do operador. Exportação `--format handoff`
+produz a projeção mínima versionada para RRS-W, com âncoras temporais, sem mídia
+ou referências biométricas. O consumidor demonstra registro e recuperação da fonte.

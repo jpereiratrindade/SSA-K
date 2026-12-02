@@ -1,0 +1,190 @@
+{
+  "schema": "ssak.hardware-comparison/1",
+  "status": "pass",
+  "image_id": "daa8bf25e3746d4493aad38a282564a30f37b278e6cc2a646b5961b61941c998",
+  "media_sha256": "10dfdc855f3936d59b8cf1ea19a197684b5e60071b2fccc032ff8b367ca74ee2",
+  "profiles": [
+    {
+      "device": "cpu",
+      "precision": "float32",
+      "container_wall_seconds": 63.231,
+      "runs": [
+        {
+          "device": "cpu",
+          "device_name": "CPU",
+          "runtime": "cpu",
+          "precision": "float32",
+          "threads": 4,
+          "model_resident_reused": false,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 34.246,
+          "cold_load_seconds": 4.603,
+          "realtime_factor": 0.884,
+          "peak_rss_kib": 2942676,
+          "peak_device_allocated_bytes": 0,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        },
+        {
+          "device": "cpu",
+          "device_name": "CPU",
+          "runtime": "cpu",
+          "precision": "float32",
+          "threads": 4,
+          "model_resident_reused": true,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 26.454,
+          "cold_load_seconds": 0.0,
+          "realtime_factor": 0.683,
+          "peak_rss_kib": 3081144,
+          "peak_device_allocated_bytes": 0,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        }
+      ]
+    },
+    {
+      "device": "cuda:0",
+      "precision": "float32",
+      "container_wall_seconds": 26.856,
+      "runs": [
+        {
+          "device": "cuda:0",
+          "device_name": "Radeon RX 7900 XTX",
+          "runtime": "rocm",
+          "precision": "float32",
+          "threads": 4,
+          "model_resident_reused": false,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 21.109,
+          "cold_load_seconds": 5.087,
+          "realtime_factor": 0.545,
+          "peak_rss_kib": 3599088,
+          "peak_device_allocated_bytes": 1646014464,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        },
+        {
+          "device": "cuda:0",
+          "device_name": "Radeon RX 7900 XTX",
+          "runtime": "rocm",
+          "precision": "float32",
+          "threads": 4,
+          "model_resident_reused": true,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 3.743,
+          "cold_load_seconds": 0.0,
+          "realtime_factor": 0.097,
+          "peak_rss_kib": 3602472,
+          "peak_device_allocated_bytes": 1644344832,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        }
+      ]
+    },
+    {
+      "device": "cuda:0",
+      "precision": "float16",
+      "container_wall_seconds": 15.643,
+      "runs": [
+        {
+          "device": "cuda:0",
+          "device_name": "Radeon RX 7900 XTX",
+          "runtime": "rocm",
+          "precision": "float16",
+          "threads": 4,
+          "model_resident_reused": false,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 12.316,
+          "cold_load_seconds": 3.042,
+          "realtime_factor": 0.318,
+          "peak_rss_kib": 3061380,
+          "peak_device_allocated_bytes": 977352192,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        },
+        {
+          "device": "cuda:0",
+          "device_name": "Radeon RX 7900 XTX",
+          "runtime": "rocm",
+          "precision": "float16",
+          "threads": 4,
+          "model_resident_reused": true,
+          "model_fingerprints": {
+            "config.json": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1",
+            "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+            "model.safetensors": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+          },
+          "model": "whisper-base",
+          "revision": null,
+          "engine": "transformers/4.57.3",
+          "language": "pt",
+          "timestamp_granularity": "word",
+          "audio_seconds": 38.75,
+          "transcription_seconds": 1.923,
+          "cold_load_seconds": 0.0,
+          "realtime_factor": 0.05,
+          "peak_rss_kib": 3062724,
+          "peak_device_allocated_bytes": 974725120,
+          "recognized_text_sha256": "b09f539b5ac3f47dc7f9959aec177e50150a1232cc7b72bc178b2ef57bea7b5d",
+          "timed_chunks": 100
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Same audio, weights, engine, threads and runtime; GPU float32 isolates the device change.",
+    "Warm runs retain one model only within the explicit benchmark process. Production workers remain isolated per job.",
+    "Two runs per profile; shared workstation, no exclusive GPU reservation; no statistical or WER claim."
+  ]
+}

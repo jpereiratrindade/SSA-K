@@ -1,0 +1,17 @@
+ssakd listening on loopback port 42535
+{
+  "contract": "rrsk/0.1",
+  "initialized": true,
+  "store": "/tmp/ssak-consolidation-h4dl7w63/rrsk"
+}
+rrsk REST API (rrsk/0.1) listening on http://127.0.0.1:41267 (store: /tmp/ssak-consolidation-h4dl7w63/rrsk)
+RRS-Workbench v0.1.0
+  URL:        http://127.0.0.1:47647
+  RRS-K:      http://127.0.0.1:41267
+  Modo:       read+ingest
+  Max body:   16 MiB
+  Ingest dir: /tmp/ssak-consolidation-h4dl7w63/ingest
+  RRS-K bin:  /run/media/jpereiratrindade/labeco10T/dev/cpp/RRS-K/build-release/rrsk
+  Web dir:    /run/media/jpereiratrindade/labeco10T/dev/cpp/RRS-Workbench/web
+{"items": 1, "posted": true, "output": "/tmp/ssak-consolidation-h4dl7w63/individual"}
+{"items": 2, "posted": true, "output": "/tmp/ssak-consolidation-h4dl7w63/collective"}

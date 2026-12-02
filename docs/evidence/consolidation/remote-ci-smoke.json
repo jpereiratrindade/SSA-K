@@ -1,0 +1,18 @@
+{
+  "stdio": {
+    "submitted_job_id": "e7690327425502bd5dfc046ce5c4672e",
+    "submitted_transcript_id": "f0c336e5d0403b04d611159944296009",
+    "protocol": "2025-11-25",
+    "tools": 16,
+    "transcript_id": "f0a13df519e56ee51767a85aad8a4571",
+    "digest": "09d5682ae631b1c316c689dffdbb8529d62cb0babe5f6e11c2f2cd213cab2cca"
+  },
+  "http": {
+    "submitted_job_id": "f8fbc48b60afa7969da56643c3adf1ec",
+    "submitted_transcript_id": "57653d5edf9269041f12f56753178897",
+    "protocol": "2025-11-25",
+    "tools": 16,
+    "transcript_id": "f0a13df519e56ee51767a85aad8a4571",
+    "digest": "09d5682ae631b1c316c689dffdbb8529d62cb0babe5f6e11c2f2cd213cab2cca"
+  }
+}

@@ -20,8 +20,11 @@ início. Resultado só é anunciado após objetos e transação persistidos.
 
 Não iniciar Studio para usar SSA-K. Usar pesos locais em caminho absoluto. O
 perfil CPU testado é Faster-Whisper small int8, sem fallback de GPU. Transformers
-Whisper preserva uma opção local, mas não foi validado com pesos neste ambiente.
-ROCm não foi validado. Diarização sherpa é um helper nativo extraído; a opção
+Whisper base foi validado no worker em CPU e ROCm 7.2.1/RX 7900 XTX com
+a mesma mídia e pesos; o caminho completo CLI/REST/MCP foi exercitado em CPU.
+`device`, `precision`, `threads` e `model` são configurações explícitas.
+A saúde verifica também a disponibilidade do dispositivo e precisão, sem carregar
+os pesos; falhas não acionam fallback. O runtime PyTorch ROCm usa `cuda:N`. Diarização sherpa é um helper nativo extraído; a opção
 Nemotron é outro helper nativo e exige runtime/modelo configurado. Ausências
 retornam indisponibilidade. expected_speakers é uma indicação. Identificação
 exige amostras autorizadas; o matching legado exige duas amostras independentes
@@ -69,7 +72,43 @@ nome, sem symlinks; conteúdo inválido gera falha explícita. --manifest FILE
 persiste o resultado e permite consumo posterior sem inferência.
 
 Consumidor RRS-W real: examples/rrsw_consumer.py produz filename .txt,
-text_utf8 e registered_by para POST /workbench/transcripts. O exemplo é externo
+text_utf8, registered_by, record_id e metadados de proveniência para
+POST /workbench/transcripts. A projeção nativa `format=handoff` permite somente
+identificadores, hashes, parâmetros, texto, estados de identidade e âncoras.
+Não inclui mídia, caminhos, embeddings ou cadastros de referência.
+O padrão `restricted_no_external` impede tratar este registro como autorização
+para análise externa. A escolha explícita de destino autoriza o envio do texto;
+o consumidor não possui opção de transferência de mídia ou biometria. O exemplo é externo
 ao kernel e não chama RRS-K. scripts/rrsw_demo.py inicia RRS-W e seu RRS-K em
 armazenamento temporário isolado, registra um transcript e um manifesto, consulta
 o acervo e encerra seus próprios processos. Nenhum acervo existente é alterado.
+
+
+O TXT usa o texto integral reconhecido no original, inclusive palavras sem
+intervalo temporal, e agrupa segmentos por interlocutor quando alinháveis.
+Revisões usam somente os segmentos revisados; não reintroduzem texto removido.
+Sugestões aparecem como não confirmadas; confirmação exige revisão autenticada.
+Se o alinhamento literal falhar, TXT preserva o original e emite aviso em vez de
+atribuir texto à voz errada. SRT/VTT usam uma legenda abrangente com o texto
+integral e aviso, sem atribuição vocal, nesse caso. Sem âncoras disponíveis,
+a resposta avisa para usar TXT/JSON. O JSON original permanece imutável.
+`version=-1` resolve a revisão atual e retorna seu número real no envelope.
+
+O handoff usa offsets de bytes UTF-8 semiabertos (`[start,end)`) no TXT exato;
+`null` indica ausência de correspondência literal. Tempos continuam disponíveis
+em `start_ms/end_ms`, no relógio da fonte, incluindo o offset do áudio.
+`ssak://transcripts/ID?version=N#segment=SEG` é um identificador lógico:
+a recuperação usa o endpoint autenticado configurado, sem abrir URI arbitrária.
+O consumidor grava a proveniência estruturada como uma string de metadados,
+conforme o contrato escalar atual do RRS-W. `--recover-record ID --rrsw-url URL`
+consulta o registro, recupera a mesma versão no SSA-K e compara texto, projeção,
+hashes e verificação dos objetos locais. Exclusão da fonte resulta em falha
+explícita de verificação; o hash sozinho não recupera bytes apagados.
+
+O gerador `ssak-install-runtime` usa por padrão `PREFIX/share/ssak/venv` tanto
+na configuração ASR quanto na unit MCP. Gera um `runtime.env` comum para alinhar
+portas e diretório de dados; não cria tokens publicados e não ativa serviços.
+A validação em `scripts/verify_systemd.py` inicia somente um systemd dentro de
+contêiner descartável, sem alterar o gerenciador do host. As units foram
+executadas nesse gerenciador de sistema; a ativação no systemd de usuário do
+host permanece uma decisão do operador, não foi realizada.

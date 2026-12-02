@@ -42,7 +42,7 @@ procs = []
 a.out.parent.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='ssak-consolidation-') as temp:
     temp = Path(temp)
-    log = (a.out.parent / 'smoke-processes.log').open('w')
+    log = a.out.with_suffix('.processes.log').open('w')
     try:
         cfg = json.loads(a.config.read_text()); cfg['data_dir'] = str(temp / 'data'); cfg['port'] = port(); cfg['mcp_port'] = port()
         cfg['credentials'] = {}  # only the fresh local credential, never a published test token

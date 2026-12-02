@@ -32,7 +32,18 @@ banco do Studio não são confundidos com testes independentes do SSA-K.
 Nemotron também foi extraído integralmente em voice_neural_diarization.cpp e
 validado com model.gguf local; evidência em docs/evidence/nemotron.json.
 
-Lacunas de paridade: ROCm não validado;
+Consolidação operacional: o worker Transformers local foi medido em CPU e ROCm
+7.2.1/RX 7900 XTX. Reutiliza o carregamento lazy e batch_size=1 do
+`inference_worker.py`, e a experiência de seleção de threads/precisão de
+`services/voice/engines/hardware.py` no mesmo commit `59c1cf6`. A detecção
+adaptada consulta `torch.version.hip`, em vez de inferir ROCm pelo nome Radeon.
+Não copia recomendações de TTS, não modifica o Studio nem usa seu serviço
+em execução. Pesos foram copiados para `local/`; o benchmark usa uma nova
+instância da imagem já disponível, por ID imutável. O cache de um modelo é
+limitado ao processo de benchmark explícito, sem ampliar o ciclo de vida do
+daemon. Fonte técnica: https://docs.pytorch.org/docs/stable/notes/hip.html.
+
+Lacunas de paridade: perfil GPU completo por REST ainda não exercitado;
 identificação real exige referências com autorização específica; comparar
 qualidade acústica com referência humana PT-BR ainda é pendente. Não substituir
 o backend do Studio com esta pré-release.

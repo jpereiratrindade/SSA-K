@@ -1,0 +1,11 @@
+Id=ssakd.service
+ActiveState=active
+SubState=running
+ExecStart={ path=/opt/ssak/bin/ssakd ; argv[]=/opt/ssak/bin/ssakd --config /test/config/config.json ; ignore_errors=no ; start_time=[Wed 2026-12-02 16:34:59 UTC] ; stop_time=[n/a] ; pid=226 ; code=(null) ; status=0/0 }
+EnvironmentFiles=/test/config/runtime.env (ignore_errors=no)
+
+Id=ssak-mcp.service
+ActiveState=active
+SubState=running
+ExecStart={ path=/opt/ssak-python/bin/python ; argv[]=/opt/ssak-python/bin/python /opt/ssak/share/ssak/mcp/bridge.py --http ; ignore_errors=no ; start_time=[Wed 2026-12-02 16:34:59 UTC] ; stop_time=[n/a] ; pid=227 ; code=(null) ; status=0/0 }
+EnvironmentFiles=/test/config/runtime.env (ignore_errors=no)

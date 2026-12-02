@@ -1,0 +1,17 @@
+{
+  "studio_commit": "59c1cf674b322f4ff2bc2abad8edbbf518743877",
+  "studio_worktree_clean": true,
+  "studio_worker": {
+    "container_id": "42729e37b896b52c7254dfa31d238133d866bfa35526f5de638d6cb9c6d437a7",
+    "running": true,
+    "started_at": "2026-12-02T08:48:47.814704805-03:00"
+  },
+  "rrsw_checkout_observed": "90aa471b230249a0adaebc368293d9f378d8f4ab",
+  "implementation_commit": "f63a3a59275cca635abc707be64e245fa0b82c1d",
+  "files_sha256": {
+    "src/core.cpp": "609977d7357b0fac9c943347c6357fedc698f11a3e85bcbcddd446eb9649b4d9",
+    "src/exports.cpp": "90cd0d2ba5dffc26d8c85e6950749388a394f2c969555284717a3541b991bf1c",
+    "adapters/asr_worker.py": "e33be444a77ed97aeea79b36bf07634668122b99c7e8d0f7bf52e12da2332d06",
+    "examples/rrsw_consumer.py": "894ea34b570e5c245409dd76d2bbec08c8c666412295a895a54208124808c2d0"
+  }
+}

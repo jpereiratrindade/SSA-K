@@ -1,0 +1,1 @@
+{"config": "/test/config/config.json", "python": "/opt/ssak-python/bin/python", "units": ["/etc/systemd/system/ssakd.service", "/etc/systemd/system/ssak-mcp.service"], "services_activated": false}

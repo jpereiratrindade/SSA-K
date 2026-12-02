@@ -29,7 +29,10 @@ inicial no Python do sistema falhou por falta de soundfile, registrada em
 `legacy-python.log`. Os testes de servidor completo legados que importam TTS e
 banco do Studio não são confundidos com testes independentes do SSA-K.
 
-Lacunas de paridade: backend Nemotron ainda não integrado; ROCm não validado;
+Nemotron também foi extraído integralmente em voice_neural_diarization.cpp e
+validado com model.gguf local; evidência em docs/evidence/nemotron.json.
+
+Lacunas de paridade: ROCm não validado;
 identificação real exige referências com autorização específica; comparar
 qualidade acústica com referência humana PT-BR ainda é pendente. Não substituir
 o backend do Studio com esta pré-release.

@@ -1,0 +1,114 @@
+{
+  "health": {
+    "status": "pass",
+    "detail": {
+      "asr": {
+        "device": "cpu",
+        "download_on_inference": false,
+        "lazy": true,
+        "model_available": true,
+        "worker_available": true
+      },
+      "database": "3.51.2",
+      "diarization_available": true,
+      "ffmpeg": true,
+      "free_bytes": 6273489231872,
+      "interfaces": [
+        "CLI",
+        "REST",
+        "MCP via official SDK bridge"
+      ],
+      "kernel_version": "0.1.0-dev",
+      "liveness": true,
+      "max_duration_ms": 3600000,
+      "max_jobs_hour": 240,
+      "max_media_bytes": 52428800,
+      "max_owner_bytes": 1073741824,
+      "readiness": true,
+      "single_writer": true
+    }
+  },
+  "real_pt_two_speakers": {
+    "status": "pass",
+    "detail": {
+      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
+      "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc",
+      "segments": 15,
+      "asr_metrics": {
+        "transcription_seconds": 7.03,
+        "cold_load_seconds": 1.752,
+        "realtime_factor": 0.181,
+        "peak_rss_kib": 1226672
+      }
+    }
+  },
+  "exports": {
+    "status": "pass",
+    "detail": true
+  },
+  "cli_rest_same_identity": {
+    "status": "pass",
+    "detail": {
+      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
+      "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc"
+    }
+  },
+  "video_offset": {
+    "status": "pass",
+    "detail": {
+      "offset_ms": 1936,
+      "transcript_id": "dfe4bbff27138b27db809e7a6718f875"
+    }
+  },
+  "invalid_and_silent_video": {
+    "status": "pass",
+    "detail": true
+  },
+  "concurrent_idempotency": {
+    "status": "pass",
+    "detail": {
+      "job_id": "c832a563cf37f552579bd67bb83681cb",
+      "requests": 8
+    }
+  },
+  "concurrent_review_original_immutable": {
+    "status": "pass",
+    "detail": true
+  },
+  "integrity_tamper_and_missing_source": {
+    "status": "pass",
+    "detail": true
+  },
+  "security_acl_import_host_origin_consent": {
+    "status": "pass",
+    "detail": true
+  },
+  "queued_running_cancellation": {
+    "status": "pass",
+    "detail": true
+  },
+  "reanalyze_without_asr": {
+    "status": "pass",
+    "detail": {
+      "new_transcript_id": "8c2be984de5e644d12684ad75138f304"
+    }
+  },
+  "batch_partial_manifest": {
+    "status": "pass",
+    "detail": {
+      "manifest": "local/batch-manifest.json",
+      "statuses": [
+        "failed",
+        "completed"
+      ]
+    }
+  },
+  "backup": {
+    "status": "pass",
+    "detail": {
+      "name": "integration-75905992",
+      "transcript_id": "e4827d9cc3d401e928f27deac91d46b3"
+    }
+  },
+  "shared_transcript_id": "e4827d9cc3d401e928f27deac91d46b3"
+}

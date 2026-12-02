@@ -4,6 +4,9 @@ Adapted local-only CPU engine and word output; no TTS, downloads or domain logic
 """
 import argparse
 import contextlib
+import hashlib
+import importlib
+import re
 import json
 import os
 import sys
@@ -12,6 +15,16 @@ from pathlib import Path
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
 os.environ['OMP_NUM_THREADS'] = '4'
+# The service cgroup supplies the RSS cap. RLIMIT_CPU bounds an isolated inference.
+import resource
+resource.setrlimit(resource.RLIMIT_CPU, (1800, 1800))
+# Stop inference if its owning daemon dies (Linux local-first profile).
+if sys.platform == 'linux':
+    import ctypes, signal
+    parent = os.getppid()
+    ctypes.CDLL(None).prctl(1, signal.SIGKILL)
+    if os.getppid() != parent:
+        sys.exit(1)
 
 def infer(req):
     if req['schema'] != 'ssak.inference/1':
@@ -52,8 +65,14 @@ def infer(req):
             engine = 'transformers/' + importlib.metadata.version('transformers')
     elapsed = time.monotonic() - started
     import resource
-    return {'text': ''.join(texts).strip(), 'chunks': chunks, 'model': model_path.name,
-            'revision': model_path.name, 'engine': engine, 'language': lang,
+    fingerprints = {}
+    for name in ('model.bin','config.json','tokenizer.json','model.safetensors'):
+        path = model_path/name
+        if path.is_file():
+            with path.open('rb') as file:
+                fingerprints[name] = hashlib.file_digest(file, 'sha256').hexdigest()
+    return {'model_fingerprints': fingerprints, 'text': ''.join(texts).strip(), 'chunks': chunks, 'model': model_path.name,
+            'revision': model_path.name if re.fullmatch('[0-9a-f]{40}', model_path.name) else None, 'engine': engine, 'language': lang,
             'timestamp_granularity': 'word', 'audio_seconds': duration,
             'transcription_seconds': round(elapsed, 3), 'cold_load_seconds': round(cold, 3),
             'realtime_factor': round(elapsed/max(.001, duration), 3),
@@ -63,8 +82,16 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--request')
     p.add_argument('--stdio', action='store_true')
+    p.add_argument('--check-model')
     args = p.parse_args()
     try:
+        if args.check_model is not None:
+            model_path = Path(args.check_model)
+            module = 'faster_whisper' if (model_path/'model.bin').is_file() else 'transformers'
+            with contextlib.redirect_stdout(sys.stderr):
+                importlib.import_module(module)
+            print(json.dumps({'worker_available': True, 'engine': module, 'local_only': True}))
+            sys.exit(0)
         raw = sys.stdin.read(65537) if args.stdio else Path(args.request).read_text()
         if len(raw) > 65536:
             raise ValueError('Request too large')

@@ -1,0 +1,142 @@
+{
+  "status": "pass",
+  "rrsw_commit": "0dbfcba4f8c00274e0063981f3d3b8c0edea68f0",
+  "individual": {
+    "schema": "ssak.rrsw-handoff/1",
+    "items": [
+      {
+        "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
+        "source_digest": {
+          "algorithm": "sha256",
+          "content_sha256": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc",
+          "profile": "ssak-json-v1"
+        },
+        "text_sha256": "1256674f7dfcbc81f987de3705409c8fa6af2d03798322af9cef3d0ab8ba1cbf",
+        "payload": "e4827d9cc3d401e928f27deac91d46b3.json",
+        "rrsw_response": {
+          "materiality_id": "mat_tr_tr-1256674f",
+          "ok": true,
+          "original_filename": "e4827d9cc3d401e928f27deac91d46b3.txt",
+          "record_id": "tr-1256674f",
+          "sha256": "1256674f7dfcbc81f987de3705409c8fa6af2d03798322af9cef3d0ab8ba1cbf",
+          "size_bytes": 576,
+          "space_id": "tr_tr-1256674f",
+          "state_digest": "f22e0d7896f8f9995eacff3187e5ba8272fcd73f4372aa5893d774f7dc0f0053",
+          "state_id": "tr_tr-1256674f@r1"
+        }
+      }
+    ]
+  },
+  "collective": {
+    "schema": "ssak.rrsw-handoff/1",
+    "items": [
+      {
+        "transcript_id": "8e3210b9c6d7cb30c46524b423b672ec",
+        "source_digest": {
+          "algorithm": "sha256",
+          "content_sha256": "9eb5d97f135588220b8df0177ab6fece325065b1579b0baea0c236430c33bb30",
+          "profile": "ssak-json-v1"
+        },
+        "text_sha256": "7639d47a8e86ccba8cf3ecaa68ca4808afc25431215bbe7d2901dd5b94c2d723",
+        "payload": "8e3210b9c6d7cb30c46524b423b672ec.json",
+        "rrsw_response": {
+          "materiality_id": "mat_tr_tr-7639d47a",
+          "ok": true,
+          "original_filename": "8e3210b9c6d7cb30c46524b423b672ec.txt",
+          "record_id": "tr-7639d47a",
+          "sha256": "7639d47a8e86ccba8cf3ecaa68ca4808afc25431215bbe7d2901dd5b94c2d723",
+          "size_bytes": 130,
+          "space_id": "tr_tr-7639d47a",
+          "state_digest": "99f1bb0f98d92d319d0833d4024ac1ba04a89d7039dc378e22adaef5c775d0fd",
+          "state_id": "tr_tr-7639d47a@r1"
+        }
+      }
+    ]
+  },
+  "registered": {
+    "analyses": [],
+    "ok": true,
+    "transcripts": [
+      {
+        "analyses": [],
+        "analysis_count": 0,
+        "context_label": "",
+        "declared_author": "",
+        "derived_from_record_id": "",
+        "duplicate_of_record_id": "",
+        "encoding": "UTF-8",
+        "event": "",
+        "language": "",
+        "location": "",
+        "materiality_id": "mat_tr_tr-1256674f",
+        "metadata": {
+          "digest_algorithm": "SHA-256",
+          "encoding": "UTF-8",
+          "factual_endorsement": "false (primary_record_only)",
+          "original_filename": "e4827d9cc3d401e928f27deac91d46b3.txt",
+          "record_id": "tr-1256674f",
+          "registered_at": "2026-12-02T14:04:06Z",
+          "registered_by": "SSA-K acceptance public fixtures",
+          "rrsw_role": "primary_transcript",
+          "sha256": "1256674f7dfcbc81f987de3705409c8fa6af2d03798322af9cef3d0ab8ba1cbf",
+          "size_bytes": "576",
+          "text_utf8": " Poder\n tamanho junto não se viu depois que o sal sumara a terra banha.\n Trazem ferocidade e furor tanto\n que\n a vivos medo e a mortos faz espanto.\n Quem\n viu um olhar seguro, gesto brando,\n uma suave angélica excelência, quem se está sempre as\n almas transformando que tivesse contra ela resistência.\n Mas nesse caso deixe-me caminhar só com as minhas imperfeições.\n A\n alma dele possuía ainda, em toda a plenitude da graça e da força,\n as duas asas que a natureza lidera.\n Não rara às vezes, rompia ela do cárcer da carne, para ir\n correr os espaços do céu.\n",
+          "usage_authorization": "authorized_for_analysis"
+        },
+        "original_filename": "e4827d9cc3d401e928f27deac91d46b3.txt",
+        "period_or_date": "",
+        "project": "",
+        "record_id": "tr-1256674f",
+        "registered_at": "2026-12-02T14:04:06Z",
+        "registered_by": "SSA-K acceptance public fixtures",
+        "sha256": "1256674f7dfcbc81f987de3705409c8fa6af2d03798322af9cef3d0ab8ba1cbf",
+        "size_bytes": 576,
+        "space_id": "tr_tr-1256674f",
+        "state_digest": "f22e0d7896f8f9995eacff3187e5ba8272fcd73f4372aa5893d774f7dc0f0053",
+        "state_id": "tr_tr-1256674f@r1",
+        "tags": "",
+        "usage_authorization": "authorized_for_analysis"
+      },
+      {
+        "analyses": [],
+        "analysis_count": 0,
+        "context_label": "",
+        "declared_author": "",
+        "derived_from_record_id": "",
+        "duplicate_of_record_id": "",
+        "encoding": "UTF-8",
+        "event": "",
+        "language": "",
+        "location": "",
+        "materiality_id": "mat_tr_tr-7639d47a",
+        "metadata": {
+          "digest_algorithm": "SHA-256",
+          "encoding": "UTF-8",
+          "factual_endorsement": "false (primary_record_only)",
+          "original_filename": "8e3210b9c6d7cb30c46524b423b672ec.txt",
+          "record_id": "tr-7639d47a",
+          "registered_at": "2026-12-02T14:04:06Z",
+          "registered_by": "SSA-K acceptance public fixtures",
+          "rrsw_role": "primary_transcript",
+          "sha256": "7639d47a8e86ccba8cf3ecaa68ca4808afc25431215bbe7d2901dd5b94c2d723",
+          "size_bytes": "130",
+          "text_utf8": " And\n so\n my\n fellow\n Americans,\n ask\n not\n what\n your\n country\n can\n do\n for\n you.\n Ask\n what\n you\n can\n do\n for\n your\n country.\n",
+          "usage_authorization": "authorized_for_analysis"
+        },
+        "original_filename": "8e3210b9c6d7cb30c46524b423b672ec.txt",
+        "period_or_date": "",
+        "project": "",
+        "record_id": "tr-7639d47a",
+        "registered_at": "2026-12-02T14:04:06Z",
+        "registered_by": "SSA-K acceptance public fixtures",
+        "sha256": "7639d47a8e86ccba8cf3ecaa68ca4808afc25431215bbe7d2901dd5b94c2d723",
+        "size_bytes": 130,
+        "space_id": "tr_tr-7639d47a",
+        "state_digest": "99f1bb0f98d92d319d0833d4024ac1ba04a89d7039dc378e22adaef5c775d0fd",
+        "state_id": "tr_tr-7639d47a@r1",
+        "tags": "",
+        "usage_authorization": "authorized_for_analysis"
+      }
+    ]
+  }
+}

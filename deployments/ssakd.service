@@ -1,0 +1,20 @@
+[Unit]
+Description=SSA-K persistent audio kernel
+After=network.target
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/ssakd --config %h/.config/ssak/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=4G
+TasksMax=128
+CPUQuota=400%
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=default.target

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ssak": {
+      "command": "/absolute/prefix/bin/ssak",
+      "args": ["mcp", "--stdio"],
+      "env": {
+        "SSAK_PYTHON": "/absolute/venv/bin/python",
+        "SSAK_DATA": "/absolute/private/ssak-data"
+      }
+    }
+  }
+}

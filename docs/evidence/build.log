@@ -1,27 +1,6 @@
 [1/8] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp for CXX dependencies
 [2/8] Generating CXX dyndep file CMakeFiles/ssak_core.dir/CXX.dd
 [3/7] Building CXX object CMakeFiles/ssak_core.dir/src/core.cpp.o
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp: In constructor ‘ssak::Core::Core(ssak::Config)’:
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:25:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
-   25 |  if(sqlite3_open((cfg.data/"ssak.sqlite").c_str(),&db)!=SQLITE_OK)fail("DATABASE",500,"Cannot open database");sqlite3_busy_timeout(db,5000);
-      |  ^~
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:25:111: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
-   25 |  if(sqlite3_open((cfg.data/"ssak.sqlite").c_str(),&db)!=SQLITE_OK)fail("DATABASE",500,"Cannot open database");sqlite3_busy_timeout(db,5000);
-      |                                                                                                               ^~~~~~~~~~~~~~~~~~~~
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp: In member function ‘ssak::json ssak::Core::submit(const std::string&, ssak::json)’:
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:40:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
-   40 |  if(!fs::exists(cfg.model/"model.bin")&&!fs::exists(cfg.model/"config.json"))fail("MODEL_UNAVAILABLE",503,"Configured local ASR model unavailable");if(diar&&(!fs::exists(cfg.helpers/"ssak_diarization")||!fs::exists(cfg.diar_models/"identity-campplus.onnx")))fail("DIARIZATION_UNAVAILABLE",503,"Local diarization runtime or models unavailable");
-      |  ^~
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:40:149: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
-   40 |  if(!fs::exists(cfg.model/"model.bin")&&!fs::exists(cfg.model/"config.json"))fail("MODEL_UNAVAILABLE",503,"Configured local ASR model unavailable");if(diar&&(!fs::exists(cfg.helpers/"ssak_diarization")||!fs::exists(cfg.diar_models/"identity-campplus.onnx")))fail("DIARIZATION_UNAVAILABLE",503,"Local diarization runtime or models unavailable");
-      |                                                                                                                                                     ^~
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp: In member function ‘void ssak::Core::execute(ssak::json, const std::string&)’:
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:56:2: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
-   56 |  if(segments.empty())t["warnings"].push_back("NO_SPEECH_RECOGNIZED");std::set<std::string> text;for(auto&s:segments)if(!text.insert(s["text"]).second){t["warnings"].push_back("REPEATED_TEXT_REVIEW_REQUIRED");break;}validate(t);t=seal(t);
-      |  ^~
-/run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp:56:70: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
-   56 |  if(segments.empty())t["warnings"].push_back("NO_SPEECH_RECOGNIZED");std::set<std::string> text;for(auto&s:segments)if(!text.insert(s["text"]).second){t["warnings"].push_back("REPEATED_TEXT_REVIEW_REQUIRED");break;}validate(t);t=seal(t);
-      |                                                                      ^~~
 [4/7] Linking CXX static library libssak_core.a
 [5/7] Linking CXX executable core_tests
 [6/7] Linking CXX executable ssak

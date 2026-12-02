@@ -1,4 +1,5 @@
 #include "ssak/core.hpp"
+#include <cmath>
 #include <fcntl.h>
 #include <fstream>
 #include <iomanip>
@@ -39,6 +40,17 @@ static std::string digest(EVP_MD_CTX *c) {
   for (unsigned i = 0; i < n; i++)
     s << std::hex << std::setfill('0') << std::setw(2) << int(b[i]);
   return s.str();
+}
+std::string canonical(const json &v) {
+  std::function<void(const json &)> validate = [&](const json &x) {
+    if (x.is_number_float() && !std::isfinite(x.get<double>()))
+      fail("CANONICALIZATION", 422, "Nonfinite JSON number");
+    if (x.is_structured())
+      for (auto &item : x)
+        validate(item);
+  };
+  validate(v);
+  return v.dump(-1, ' ', false, json::error_handler_t::strict);
 }
 std::string sha(std::string_view b) {
   auto *c = EVP_MD_CTX_new();

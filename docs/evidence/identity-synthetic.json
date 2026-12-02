@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "fixture": "synthetic, no real persons",
+  "human_identity_acceptance": false,
+  "transcript_id": "0ea09d0eb86a220100383e0cc81a234d",
+  "reference_count": 4,
+  "matching": {
+    "method": "campplus_confirmed_samples_v1",
+    "minimum_cosine": 0.65,
+    "minimum_margin": 0.12,
+    "minimum_reference_similarity": 0.5,
+    "pending_segments": 2,
+    "people": [
+      {
+        "label": "synthetic-a",
+        "minimum_reference_similarity": 0.7508987304388555,
+        "reason": "ready",
+        "sample_count": 2,
+        "usable": true
+      },
+      {
+        "label": "synthetic-b",
+        "minimum_reference_similarity": 0.7431450226925485,
+        "reason": "ready",
+        "sample_count": 2,
+        "usable": true
+      }
+    ],
+    "pt_br_calibration": false,
+    "suggested_segments": 10
+  },
+  "review_separate": true,
+  "deletion_dependency_protected": true
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import asyncio
+import time
 import json
 import os
 import httpx
@@ -18,7 +19,24 @@ async def check(session, tid):
     transcript = json.loads(result.content[0].text)
     verify = await session.call_tool('ssak_verify_transcript', {'id': tid})
     assert json.loads(verify.content[0].text)['status'] == 'intact'
-    return {'protocol': init.protocolVersion, 'tools': len(tools.tools), 'transcript_id': transcript['transcript_id'], 'digest': transcript['integrity']['content_sha256']}
+    media = await session.call_tool('ssak_register_media', {'filename': 'jfk.wav'})
+    assert not media.isError, media
+    mid = json.loads(media.content[0].text)['media_id']
+    submitted = await session.call_tool('ssak_submit_transcription', {'media_id': mid, 'language': 'en'})
+    assert not submitted.isError, submitted
+    j = json.loads(submitted.content[0].text)
+    start = time.monotonic()
+    while j['state'] in ('queued','running'):
+        assert time.monotonic()-start < 180
+        await asyncio.sleep(.15)
+        queried = await session.call_tool('ssak_get_job', {'id': j['job_id']})
+        j = json.loads(queried.content[0].text)
+    assert j['state'] == 'completed', j
+    recovered = await session.call_tool('ssak_get_transcript', {'id': j['transcript_id']})
+    assert not recovered.isError and json.loads(recovered.content[0].text)['segments']
+    negative = await session.call_tool('ssak_get_transcript', {'id': 'unknown'})
+    assert negative.isError and json.loads(negative.content[0].text)['code'] == 'NOT_FOUND'
+    return {'submitted_job_id': j['job_id'], 'submitted_transcript_id': j['transcript_id'], 'protocol': init.protocolVersion, 'tools': len(tools.tools), 'transcript_id': transcript['transcript_id'], 'digest': transcript['integrity']['content_sha256']}
 
 async def main():
     tid = sys.argv[1]

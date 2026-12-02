@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "required": [
+    "media_id"
+  ],
+  "properties": {
+    "media_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "language": {
+      "type": "string",
+      "default": "auto"
+    },
+    "diarization": {
+      "type": "boolean",
+      "default": false
+    },
+    "identification": {
+      "type": "boolean",
+      "default": false
+    },
+    "expected_speakers": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "audio_track": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "idempotency_key": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "reference_ids": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$"
+      }
+    },
+    "diarization_engine": {
+      "enum": [
+        "sherpa",
+        "nemotron"
+      ],
+      "default": "sherpa"
+    }
+  },
+  "additionalProperties": false
+}

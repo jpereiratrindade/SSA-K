@@ -22,6 +22,7 @@ struct Error : std::runtime_error {
 [[nodiscard]] std::string id();
 [[nodiscard]] std::string now();
 [[nodiscard]] std::string sha(std::string_view);
+[[nodiscard]] std::string canonical(const json &);
 [[nodiscard]] std::string file_sha(const fs::path &);
 [[nodiscard]] std::string read(const fs::path &);
 void atomic_write(const fs::path &, std::string_view);
@@ -30,13 +31,17 @@ process(const std::vector<std::string> &,
         const std::function<bool()> &cancel = {}, int timeout = 1800,
         std::string_view input = {});
 struct Config {
-  fs::path data, imports, worker, model, diar_models, helpers;
+  fs::path data, imports, worker, model, diar_models, helpers, neural_model;
   std::string python = "python3";
   int port = 8788;
   int deadline = 1800;
+  int64_t max_media_bytes = 50 * 1024 * 1024;
+  int64_t max_owner_bytes = 1024LL * 1024 * 1024;
+  int max_jobs_hour = 240;
 };
 class Core {
   Config cfg;
+  bool worker_ready = false;
   sqlite3 *db = nullptr;
   std::recursive_mutex mu;
   std::jthread runner;
@@ -60,6 +65,10 @@ public:
   explicit Core(Config);
   ~Core();
   Core(const Core &) = delete;
+  using Sink = std::function<void(std::string_view)>;
+  using Reader = std::function<void(const Sink &)>;
+  [[nodiscard]] json upload(const std::string &owner,
+                            const std::string &filename, const Reader &reader);
   [[nodiscard]] json call(const std::string &owner, const std::string &op,
                           const json &args = json::object(),
                           std::string_view bytes = {});

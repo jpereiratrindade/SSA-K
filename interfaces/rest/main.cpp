@@ -27,9 +27,13 @@ int main(int argc, char **argv) {
         "worker", (base / "../share/ssak/adapters/asr_worker.py").string());
     cfg.model = c.value("model", "");
     cfg.diar_models = c.value("diarization_models", "");
+    cfg.neural_model = c.value("neural_diarization_model", "");
     cfg.helpers = c.value("helpers", base.string());
     cfg.python = c.value("python", "python3");
     cfg.port = c.value("port", 8788);
+    cfg.max_media_bytes = c.value("max_media_bytes", cfg.max_media_bytes);
+    cfg.max_owner_bytes = c.value("max_owner_bytes", cfg.max_owner_bytes);
+    cfg.max_jobs_hour = c.value("max_jobs_hour", cfg.max_jobs_hour);
     cfg.deadline = c.value("deadline_seconds", 1800);
     Core core(cfg);
     auto tf = cfg.data / "token";
@@ -97,19 +101,85 @@ int main(int argc, char **argv) {
                         "application/json");
       }
     };
+    http.set_error_handler([](const httplib::Request &,
+                              httplib::Response &res) {
+      if (res.body.empty())
+        res.set_content(
+            json{{"code", res.status == 413 ? "MEDIA_TOO_LARGE" : "HTTP_ERROR"},
+                 {"message", "Request rejected"},
+                 {"retryable", false},
+                 {"request_id", id()}}
+                .dump(),
+            "application/json");
+    });
     auto parse = [](const httplib::Request &r) {
       return r.body.empty() ? json::object() : json::parse(r.body);
     };
     http.Get(R"(/v1/(health|capabilities|doctor))", [&](auto &r, auto &res) {
       send(r, res, r.matches[1], json::object());
     });
-    http.Post("/v1/media", [&](auto &r, auto &res) {
-      if (r.form.has_file("file")) {
-        auto f = r.form.get_file("file");
-        send(r, res, "media.add", {{"filename", f.filename}}, f.content);
-      } else
-        send(r, res, "media.add",
-             {{"filename", r.get_header_value("X-Filename")}}, r.body);
+    http.Post("/v1/media", [&](const httplib::Request &r,
+                               httplib::Response &res,
+                               const httplib::ContentReader &content) {
+      auto request_id = id();
+      res.set_header("X-Request-ID", request_id);
+      try {
+        auto host = r.get_header_value("Host");
+        if (host != "127.0.0.1:" + std::to_string(cfg.port) &&
+            host != "localhost:" + std::to_string(cfg.port))
+          fail("HOST_DENIED", 403, "Host denied");
+        if (r.has_header("Origin"))
+          fail("ORIGIN_DENIED", 403, "Browser origins disabled");
+        auto who = owner(r);
+        std::string filename = r.get_header_value("X-Filename");
+        auto out = core.upload(who, filename, [&](const Core::Sink &sink) {
+          bool valid;
+          if (r.is_multipart_form_data()) {
+            int parts = 0;
+            bool file = false;
+            valid = content(
+                [&](const httplib::FormData &item) {
+                  parts++;
+                  file = item.name == "file";
+                  if (parts != 1 || !file)
+                    fail("VALIDATION", 400, "One file field required");
+                  filename = fs::path(item.filename).filename().string();
+                  return true;
+                },
+                [&](const char *data, size_t n) {
+                  if (!file)
+                    fail("VALIDATION", 400, "Expected file field");
+                  sink({data, n});
+                  return true;
+                });
+          } else
+            valid = content([&](const char *data, size_t n) {
+              sink({data, n});
+              return true;
+            });
+          if (!valid)
+            fail("UPLOAD_INTERRUPTED", 400, "Upload interrupted");
+        });
+        // Filename is display metadata only; object paths always use generated
+        // IDs.
+        res.set_content(out.dump(), "application/json; charset=utf-8");
+      } catch (const Error &e) {
+        res.status = e.status;
+        res.set_content(json{{"code", e.code},
+                             {"message", e.what()},
+                             {"retryable", e.status == 429 || e.status == 503},
+                             {"request_id", request_id}}
+                            .dump(),
+                        "application/json");
+      } catch (const std::exception &) {
+        res.status = 400;
+        res.set_content(json{{"code", "VALIDATION"},
+                             {"message", "Invalid upload"},
+                             {"retryable", false},
+                             {"request_id", request_id}}
+                            .dump(),
+                        "application/json");
+      }
     });
     http.Post("/v1/media/import", [&](auto &r, auto &res) {
       try {

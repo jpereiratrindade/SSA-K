@@ -44,7 +44,7 @@ std::string stamp(int64_t ms, bool vtt) {
   return std::format("{:02}:{:02}:{:02}{}{:03}", h, m, s, vtt ? '.' : ',', n);
 }
 json seal(json j) {
-  auto bytes = j.dump(-1, ' ', false, json::error_handler_t::strict);
+  auto bytes = canonical(j);
   j["integrity"] = {{"algorithm", "sha256"},
                     {"profile", "ssak-json-v1"},
                     {"content_sha256", sha(bytes)}};
@@ -56,35 +56,101 @@ void Core::sql(const std::string &s) {
     fail("DATABASE", 500, "Database operation failed");
 }
 Core::Core(Config c) : cfg(std::move(c)) {
-  umask(0077);
-  fs::create_directories(cfg.data / "objects");
-  fs::create_directories(cfg.data / "work");
-  fs::permissions(cfg.data, fs::perms::owner_all);
-  lockfd = open((cfg.data / "writer.lock").c_str(),
-                O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
-  if (lockfd < 0 || flock(lockfd, LOCK_EX | LOCK_NB))
-    fail("WRITER_ACTIVE", 409, "Another daemon owns this archive");
-  if (sqlite3_open((cfg.data / "ssak.sqlite").c_str(), &db) != SQLITE_OK)
-    fail("DATABASE", 500, "Cannot open database");
-  sqlite3_busy_timeout(db, 5000);
-  sql("PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA "
-      "synchronous=FULL; CREATE TABLE IF NOT EXISTS records(kind TEXT NOT "
-      "NULL,id TEXT NOT NULL,owner TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY "
-      "KEY(kind,id));CREATE INDEX IF NOT EXISTS lookup ON "
-      "records(kind,owner,id);CREATE TABLE IF NOT EXISTS idempotency(owner "
-      "TEXT,key TEXT,payload TEXT,job TEXT,PRIMARY KEY(owner,key));PRAGMA "
-      "user_version=1;");
-  for (auto j : list("job", "*", 0, 100000)) {
-    if (j["state"] == "running" || j["state"] == "cancelling") {
-      j["state"] = "failed";
-      j["error"] = {{"code", "INTERRUPTED"},
-                    {"message", "Daemon interrupted before commit"}};
-      put("job", j["job_id"], j["owner"], j);
+  try {
+    if (cfg.max_media_bytes < 1 || cfg.max_media_bytes > 50 * 1024 * 1024 ||
+        cfg.max_owner_bytes < 1 || cfg.max_jobs_hour < 1)
+      fail("CONFIG", 400, "Invalid resource limits");
+    umask(0077);
+    fs::create_directories(cfg.data / "objects");
+    fs::create_directories(cfg.data / "work");
+    fs::permissions(cfg.data, fs::perms::owner_all);
+    lockfd = open((cfg.data / "writer.lock").c_str(),
+                  O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (lockfd < 0 || flock(lockfd, LOCK_EX | LOCK_NB))
+      fail("WRITER_ACTIVE", 409, "Another daemon owns this archive");
+    if (sqlite3_open((cfg.data / "ssak.sqlite").c_str(), &db) != SQLITE_OK)
+      fail("DATABASE", 500, "Cannot open database");
+    sqlite3_busy_timeout(db, 5000);
+    sql("PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA "
+        "synchronous=FULL;");
+    int version = 0;
+    {
+      Stmt v(db, "PRAGMA user_version");
+      if (sqlite3_step(v.p) == SQLITE_ROW)
+        version = sqlite3_column_int(v.p, 0);
     }
+    if (version > 2)
+      fail("SCHEMA_TOO_NEW", 500, "Database schema is newer than this kernel");
+    if (version == 0)
+      sql("BEGIN IMMEDIATE; CREATE TABLE records(kind TEXT NOT NULL,id TEXT "
+          "NOT "
+          "NULL,owner TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY "
+          "KEY(kind,id));CREATE INDEX lookup ON records(kind,owner,id);CREATE "
+          "TABLE idempotency(owner TEXT NOT NULL,key TEXT NOT NULL,payload "
+          "TEXT "
+          "NOT NULL,job TEXT NOT NULL,PRIMARY KEY(owner,key));PRAGMA "
+          "user_version=1;COMMIT;");
+    if (version < 2) {
+      sql("BEGIN IMMEDIATE; CREATE TABLE dependencies(child_kind TEXT NOT "
+          "NULL,child_id TEXT NOT NULL,parent_kind TEXT NOT NULL,parent_id "
+          "TEXT "
+          "NOT NULL,PRIMARY "
+          "KEY(child_kind,child_id,parent_kind,parent_id),FOREIGN "
+          "KEY(child_kind,child_id) REFERENCES records(kind,id) ON DELETE "
+          "CASCADE,FOREIGN KEY(parent_kind,parent_id) REFERENCES "
+          "records(kind,id) ON DELETE RESTRICT);");
+      try {
+        for (auto kind : {"transcript", "reference", "review", "review_head"})
+          for (auto &v : list(kind, "*", 0, 100000)) {
+            Stmt who(db,
+                     "SELECT owner,id FROM records WHERE kind=? AND payload=?");
+            who.bind(1, kind);
+            who.bind(2, v.dump());
+            if (sqlite3_step(who.p) == SQLITE_ROW) {
+              auto owner = col(who.p, 0), key = col(who.p, 1);
+              put(kind, key, owner, v);
+            }
+          }
+        sql("PRAGMA user_version=2;COMMIT;");
+      } catch (...) {
+        sql("ROLLBACK");
+        throw;
+      }
+    }
+    for (auto j : list("job", "*", 0, 100000)) {
+      if (j["state"] == "running" || j["state"] == "cancelling") {
+        j["state"] = "failed";
+        j["error"] = {{"code", "INTERRUPTED"},
+                      {"message", "Daemon interrupted before commit"}};
+        put("job", j["job_id"], j["owner"], j);
+      }
+    }
+    for (auto &p : fs::directory_iterator(cfg.data / "work"))
+      fs::remove_all(p.path());
+    std::set<std::string> referenced;
+    for (auto &m : list("media", "*", 0, 100000))
+      referenced.insert(m["media_id"]);
+    for (auto &t : list("transcript", "*", 0, 100000)) {
+      auto tid = t["transcript_id"].get<std::string>();
+      referenced.insert(tid + ".json");
+      referenced.insert(tid + ".wav");
+    }
+    for (auto &p : fs::directory_iterator(cfg.data / "objects"))
+      if (!referenced.contains(p.path().filename().string())) {
+        fs::create_directories(cfg.data / "quarantine");
+        fs::rename(p.path(), cfg.data / "quarantine" / p.path().filename());
+      }
+    worker_ready = bool(process(
+        {cfg.python, cfg.worker.string(), "--check-model", cfg.model.string()},
+        {}, 30));
+    runner = std::jthread([this](std::stop_token st) { work(st); });
+  } catch (...) {
+    if (db)
+      sqlite3_close(db);
+    if (lockfd >= 0)
+      close(lockfd);
+    throw;
   }
-  for (auto &p : fs::directory_iterator(cfg.data / "work"))
-    fs::remove_all(p.path());
-  runner = std::jthread([this](std::stop_token st) { work(st); });
 }
 Core::~Core() {
   runner.request_stop();
@@ -113,11 +179,36 @@ void Core::put(const std::string &kind, const std::string &key,
   s.bind(4, v.dump());
   if (sqlite3_step(s.p) != SQLITE_DONE)
     fail("DATABASE", 500, "Cannot commit record");
+  auto edge = [&](std::string parent_kind, std::string parent_id) {
+    Stmt e(db, "INSERT OR IGNORE INTO dependencies VALUES(?,?,?,?)");
+    e.bind(1, kind);
+    e.bind(2, key);
+    e.bind(3, parent_kind);
+    e.bind(4, parent_id);
+    if (sqlite3_step(e.p) != SQLITE_DONE)
+      fail("DEPENDENCY_CONFLICT", 409,
+           "Missing or conflicting parent resource");
+  };
+  if (kind == "transcript") {
+    edge("media", v.at("source").at("media_id"));
+    if (v.contains("speaker_analysis") && v["speaker_analysis"].is_object() &&
+        v["speaker_analysis"].contains("confirmed_references"))
+      for (auto &r : v["speaker_analysis"]["confirmed_references"])
+        if (r.contains("reference_id"))
+          edge("reference", r["reference_id"]);
+    if (v.contains("parent_transcript_id") &&
+        !v["parent_transcript_id"].is_null())
+      edge("transcript", v["parent_transcript_id"]);
+  }
+  if (kind == "reference")
+    edge("media", v.at("media_id"));
+  if (kind == "review" || kind == "review_head")
+    edge("transcript", v.at("transcript_id"));
 }
 json Core::list(const std::string &kind, const std::string &owner, int offset,
                 int limit) {
   Stmt s(db, "SELECT payload FROM records WHERE kind=? AND (?='*' OR owner=?) "
-             "ORDER BY id LIMIT ? OFFSET ?");
+             "ORDER BY rowid LIMIT ? OFFSET ?");
   s.bind(1, kind);
   s.bind(2, owner);
   s.bind(3, owner);
@@ -129,11 +220,23 @@ json Core::list(const std::string &kind, const std::string &owner, int offset,
   return a;
 }
 void Core::validate(const json &t) {
+  std::function<void(const json &)> finite = [&](const json &v) {
+    if (v.is_number_float() && !std::isfinite(v.get<double>()))
+      fail("INVALID_TRANSCRIPT", 422, "Nonfinite number");
+    if (v.is_structured())
+      for (auto &x : v)
+        finite(x);
+  };
+  finite(t);
   if (!t["segments"].is_array())
     fail("INVALID_TRANSCRIPT", 422, "Segments required");
   std::set<std::string> ids;
   auto duration = t["source"]["duration_ms"].get<int64_t>();
   for (auto &s : t["segments"]) {
+    if (!s.at("start_ms").is_number_integer() ||
+        !s.at("end_ms").is_number_integer() || !s.at("text").is_string() ||
+        s.at("text").get<std::string>().size() > 65536)
+      fail("INVALID_TRANSCRIPT", 422, "Segment text or timestamps invalid");
     auto a = s.at("start_ms").get<int64_t>(), b = s.at("end_ms").get<int64_t>();
     if (a < 0 || b <= a || b > duration ||
         s.at("text").get<std::string>().find_first_not_of(" \n\t") ==
@@ -144,19 +247,60 @@ void Core::validate(const json &t) {
 }
 json Core::ingest(const std::string &o, std::string_view bytes,
                   std::string filename) {
-  if (bytes.empty())
-    fail("EMPTY_MEDIA", 400, "Empty media");
-  if (bytes.size() > 50 * 1024 * 1024)
-    fail("MEDIA_TOO_LARGE", 413, "Maximum media size is 50 MiB");
-  if (fs::space(cfg.data).available < bytes.size() * 3 + 64 * 1024 * 1024)
+  return upload(o, filename, [&](const Sink &sink) { sink(bytes); });
+}
+json Core::upload(const std::string &o, const std::string &filename,
+                  const Reader &reader) {
+  if (o.empty() || o == "*")
+    fail("UNAUTHORIZED", 401, "Authenticated owner required");
+  if (fs::space(cfg.data).available <
+      uint64_t(3 * cfg.max_media_bytes + 64 * 1024 * 1024))
     fail("QUOTA", 429, "Insufficient free space");
-  auto mid = id();
-  auto p = cfg.data / "objects" / mid;
-  atomic_write(p, bytes);
+  const auto mid = id();
+  const auto p = cfg.data / "objects" / mid;
+  int fd = open(p.c_str(), O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW,
+                0600);
+  if (fd < 0)
+    fail("STORAGE", 500, "Cannot stage media");
+  size_t size = 0;
   try {
-    auto raw = process({"ffprobe", "-v", "error", "-show_streams",
-                        "-show_format", "-of", "json", p.string()},
-                       {}, 30);
+    reader([&](std::string_view chunk) {
+      size += chunk.size();
+      if (size > uint64_t(cfg.max_media_bytes))
+        fail("MEDIA_TOO_LARGE", 413, "Maximum media size is 50 MiB");
+      size_t at = 0;
+      while (at < chunk.size()) {
+        auto n = ::write(fd, chunk.data() + at, chunk.size() - at);
+        if (n <= 0)
+          fail("STORAGE", 500, "Cannot persist upload");
+        at += n;
+      }
+    });
+    if (size == 0)
+      fail("EMPTY_MEDIA", 400, "Empty media");
+    if (fsync(fd))
+      fail("STORAGE", 500, "Cannot sync media");
+    close(fd);
+    fd = -1;
+    int dir = open(p.parent_path().c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (dir < 0)
+      fail("STORAGE", 500, "Cannot sync object directory");
+    int sync_error = fsync(dir);
+    close(dir);
+    if (sync_error)
+      fail("STORAGE", 500, "Cannot sync object directory");
+  } catch (...) {
+    if (fd >= 0)
+      close(fd);
+    fs::remove(p);
+    throw;
+  }
+  try {
+    auto raw =
+        process({"ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
+                 "-format_whitelist", "wav,mp3,ogg,flac,mov,matroska,webm,avi",
+                 "-show_streams", "-show_format", "-of", "json", p.string()},
+                {}, 30);
     if (!raw)
       fail("INVALID_MEDIA", 415, "Unrecognized media content");
     auto probe = json::parse(*raw);
@@ -178,13 +322,23 @@ json Core::ingest(const std::string &o, std::string_view bytes,
         mime.find("matroska") == std::string::npos &&
         mime.find("avi") == std::string::npos)
       fail("UNSUPPORTED_MEDIA", 415, "Container is not allowed");
+    if (filename.size() > 255)
+      fail("VALIDATION", 400, "Display filename exceeds 255 bytes");
     json m = {{"media_id", mid},
               {"filename", fs::path(filename).filename().string()},
-              {"sha256", sha(bytes)},
-              {"size_bytes", bytes.size()},
+              {"sha256", file_sha(p)},
+              {"size_bytes", size},
               {"duration_ms", llround(duration * 1000)},
               {"audio_streams", streams},
               {"created_at", now()}};
+    std::lock_guard l(mu);
+    Stmt quota(db,
+               "SELECT coalesce(sum(CAST(json_extract(payload,'$.size_bytes') "
+               "AS INTEGER)),0) FROM records WHERE kind='media' AND owner=?");
+    quota.bind(1, o);
+    sqlite3_step(quota.p);
+    if (sqlite3_column_int64(quota.p, 0) + int64_t(size) > cfg.max_owner_bytes)
+      fail("OWNER_QUOTA", 429, "Owner media storage quota exceeded");
     put("media", mid, o, m);
     return m;
   } catch (...) {
@@ -193,9 +347,10 @@ json Core::ingest(const std::string &o, std::string_view bytes,
   }
 }
 json Core::submit(const std::string &o, json a) {
-  keys(a, {"media_id", "language", "diarization", "identification",
-           "expected_speakers", "audio_track", "idempotency_key",
-           "reference_ids", "parent_transcript_id", "retry_of"});
+  keys(a,
+       {"media_id", "language", "diarization", "identification",
+        "expected_speakers", "audio_track", "idempotency_key", "reference_ids",
+        "parent_transcript_id", "retry_of", "diarization_engine"});
   auto m = get("media", a.at("media_id"), o);
   auto language = a.value("language", "auto");
   if (!std::regex_match(language,
@@ -235,10 +390,27 @@ json Core::submit(const std::string &o, json a) {
   if (!fs::exists(cfg.model / "model.bin") &&
       !fs::exists(cfg.model / "config.json"))
     fail("MODEL_UNAVAILABLE", 503, "Configured local ASR model unavailable");
-  if (diar && (!fs::exists(cfg.helpers / "ssak_diarization") ||
-               !fs::exists(cfg.diar_models / "identity-campplus.onnx")))
+  auto diar_engine = a.value("diarization_engine", "sherpa");
+  if (diar_engine != "sherpa" && diar_engine != "nemotron")
+    fail("VALIDATION", 400, "Unknown diarization engine");
+  if (diar && diar_engine == "nemotron" &&
+      (expected > 8 || !fs::exists(cfg.helpers / "ssak_neural_diarization") ||
+       !fs::exists(cfg.neural_model)))
+    fail(
+        "DIARIZATION_UNAVAILABLE", 503,
+        "Nemotron CPU runtime/model unavailable or speaker hint exceeds eight");
+  if (diar && diar_engine == "sherpa" &&
+      (!fs::exists(cfg.helpers / "ssak_diarization") ||
+       !fs::exists(cfg.diar_models / "identity-campplus.onnx")))
     fail("DIARIZATION_UNAVAILABLE", 503,
-         "Local diarization runtime or models unavailable");
+         "Sherpa CPU runtime/model unavailable");
+  Stmt rate(db, "SELECT count(*) FROM records WHERE kind='job' AND owner=? AND "
+                "json_extract(payload,'$.created_at')>=strftime('%Y-%m-%dT%H:%"
+                "M:%SZ','now','-1 hour')");
+  rate.bind(1, o);
+  sqlite3_step(rate.p);
+  if (sqlite3_column_int(rate.p, 0) >= cfg.max_jobs_hour)
+    fail("PROCESSING_WINDOW", 429, "Hourly processing limit exceeded");
   auto pending = list("job", o, 0, 100000);
   int count = 0;
   for (auto &j : pending)
@@ -342,10 +514,27 @@ void Core::execute(json job, const std::string &o) {
   if (offset < 0)
     offset = 0;
   phase(jid, "normalizing");
-  run({"ffmpeg", "-nostdin", "-v", "error", "-y", "-i",
+  run({"ffmpeg",
+       "-nostdin",
+       "-v",
+       "error",
+       "-y",
+       "-protocol_whitelist",
+       "file,pipe",
+       "-format_whitelist",
+       "wav,mp3,ogg,flac,mov,matroska,webm,avi",
+       "-i",
        (cfg.data / "objects" / m["media_id"].get<std::string>()).string(),
-       "-map", "0:a:" + std::to_string(track), "-vn", "-ac", "1", "-ar",
-       "16000", "-c:a", "pcm_s16le", wav.string()});
+       "-map",
+       "0:a:" + std::to_string(track),
+       "-vn",
+       "-ac",
+       "1",
+       "-ar",
+       "16000",
+       "-c:a",
+       "pcm_s16le",
+       wav.string()});
   phase(jid, "transcribing");
   json asr;
   bool reused = false;
@@ -367,10 +556,14 @@ void Core::execute(json job, const std::string &o) {
   json segments = json::array();
   if (a.value("diarization", false)) {
     phase(jid, "diarizing");
-    auto native =
-        json::parse(run({(cfg.helpers / "ssak_diarization").string(),
-                         wav.string(), cfg.diar_models.string(),
-                         std::to_string(a.value("expected_speakers", 0)), ""}));
+    bool neural = a.value("diarization_engine", "sherpa") == "nemotron";
+    auto native = json::parse(
+        run({(cfg.helpers /
+              (neural ? "ssak_neural_diarization" : "ssak_diarization"))
+                 .string(),
+             wav.string(),
+             neural ? cfg.neural_model.string() : cfg.diar_models.string(),
+             std::to_string(a.value("expected_speakers", 0)), ""}));
     analysis = sister_audio::align_speaker_turns(asr, native);
     if (a.value("identification", false)) {
       phase(jid, "identifying");
@@ -383,7 +576,9 @@ void Core::execute(json job, const std::string &o) {
           rm = get("media", ref["media_id"], o);
         }
         auto rwav = dir / (rid.get<std::string>() + ".wav");
-        run({"ffmpeg", "-nostdin", "-v", "error", "-y", "-i",
+        run({"ffmpeg", "-nostdin", "-v", "error", "-y", "-protocol_whitelist",
+             "file,pipe", "-format_whitelist",
+             "wav,mp3,ogg,flac,mov,matroska,webm,avi", "-i",
              (cfg.data / "objects" / rm["media_id"].get<std::string>())
                  .string(),
              "-vn", "-ac", "1", "-ar", "16000", rwav.string()});
@@ -400,6 +595,11 @@ void Core::execute(json job, const std::string &o) {
         features.push_back(f[0]);
         refs.push_back({{"label", ref["label"]},
                         {"confirmed", true},
+                        {"reference_id", ref["reference_id"]},
+                        {"media_id", ref["media_id"]},
+                        {"source_sha256", rm["sha256"]},
+                        {"authorized_by", ref["authorized_by"]},
+                        {"purpose", ref["purpose"]},
                         {"start_seconds", ref["start_ms"].get<double>() / 1000},
                         {"end_seconds", ref["end_ms"].get<double>() / 1000}});
       }
@@ -506,12 +706,18 @@ void Core::execute(json job, const std::string &o) {
   }
 }
 json Core::verify(const std::string &o, const json &t) {
+  if (t["integrity"].value("profile", "") != "ssak-json-v1" ||
+      t["integrity"].value("algorithm", "") != "sha256")
+    return {{"transcript_id", t["transcript_id"]},
+            {"status", "not_verifiable"},
+            {"reason", "Unknown integrity profile or algorithm"}};
   json checks = json::object();
   auto payload = t;
   auto digest = t["integrity"]["content_sha256"];
   payload.erase("integrity");
-  checks["transcript"] =
-      sha(payload.dump()) == digest.get<std::string>() ? "intact" : "divergent";
+  checks["transcript"] = sha(canonical(payload)) == digest.get<std::string>()
+                             ? "intact"
+                             : "divergent";
   for (auto type : {"source", "normalized", "artifact"}) {
     fs::path p;
     std::string expected;
@@ -532,6 +738,24 @@ json Core::verify(const std::string &o, const json &t) {
                        ? (file_sha(p) == expected ? "intact" : "divergent")
                        : "unavailable";
   }
+  std::map<int, std::string> review_digests;
+  review_digests[0] = t["integrity"]["content_sha256"];
+  auto reviews = list("review", o, 0, 100000).get<std::vector<json>>();
+  std::ranges::sort(reviews, {},
+                    [](const json &r) { return r.at("version").get<int>(); });
+  checks["reviews"] = "intact";
+  for (auto &r : reviews)
+    if (r["transcript_id"] == t["transcript_id"]) {
+      auto body = r;
+      body.erase("integrity");
+      int version = r["version"], base = r["base_version"];
+      std::string expected = r["integrity"]["content_sha256"];
+      if (sha(canonical(body)) != expected || base != version - 1 ||
+          !review_digests.contains(base) ||
+          r["base_digest"] != review_digests[base])
+        checks["reviews"] = "divergent";
+      review_digests[version] = expected;
+    }
   std::string status = "intact";
   for (auto &v : checks)
     if (v == "divergent")
@@ -545,9 +769,15 @@ json Core::verify(const std::string &o, const json &t) {
 json Core::selected(const std::string &o, const json &t, int version) {
   if (version == 0)
     return t;
-  auto current = get("review_head", t["transcript_id"], o);
-  if (version < 0)
-    version = current["version"];
+  if (version < 0) {
+    try {
+      version = get("review_head", t["transcript_id"], o)["version"];
+    } catch (const Error &e) {
+      if (e.status == 404)
+        return t;
+      throw;
+    }
+  }
   auto r = get(
       "review",
       t["transcript_id"].get<std::string>() + ":" + std::to_string(version), o);
@@ -569,9 +799,11 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
                  fs::exists(cfg.model / "config.json");
     return {{"kernel_version", "0.1.0-dev"},
             {"liveness", true},
-            {"readiness", model && bool(ff) && fs::exists(cfg.worker)},
+            {"readiness",
+             model && bool(ff) && worker_ready && fs::exists(cfg.worker)},
             {"asr",
              {{"model_available", model},
+              {"worker_available", worker_ready},
               {"lazy", true},
               {"device", "cpu"},
               {"download_on_inference", false}}},
@@ -582,7 +814,9 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
             {"database", sqlite3_libversion()},
             {"free_bytes", fs::space(cfg.data).available},
             {"interfaces", {"CLI", "REST", "MCP via official SDK bridge"}},
-            {"max_media_bytes", 50 * 1024 * 1024},
+            {"max_media_bytes", cfg.max_media_bytes},
+            {"max_owner_bytes", cfg.max_owner_bytes},
+            {"max_jobs_hour", cfg.max_jobs_hour},
             {"max_duration_ms", 3600000},
             {"single_writer", true}};
   }
@@ -695,6 +929,23 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
     if (kind == "references")
       kind = "reference";
     auto v = get(kind, a.at("id"), o);
+    Stmt dependent(
+        db, "SELECT count(*) FROM dependencies WHERE parent_kind=? AND "
+            "parent_id=? AND child_kind NOT IN ('review','review_head')");
+    dependent.bind(1, kind);
+    dependent.bind(2, a.at("id"));
+    sqlite3_step(dependent.p);
+    if (sqlite3_column_int(dependent.p, 0) > 0)
+      fail("DEPENDENCY_CONFLICT", 409, "Resource has dependent records");
+    if (kind == "reference")
+      for (auto &j : list("job", o, 0, 100000))
+        if ((j["state"] == "queued" || j["state"] == "running" ||
+             j["state"] == "cancelling") &&
+            j["request"].contains("reference_ids"))
+          for (auto &rid : j["request"]["reference_ids"])
+            if (rid == a.at("id"))
+              fail("DEPENDENCY_CONFLICT", 409, "Reference has active jobs");
+
     if (kind == "media") {
       for (auto &t : list("transcript", o, 0, 100000))
         if (t["source"]["media_id"] == a["id"])
@@ -713,6 +964,14 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
       for (auto &t : list("transcript", o, 0, 100000))
         if (t.value("parent_transcript_id", json(nullptr)) == a["id"])
           fail("DEPENDENCY_CONFLICT", 409, "Transcript has derivatives");
+    }
+    if (kind == "transcript") {
+      Stmt reviews(db,
+                   "DELETE FROM records WHERE kind IN ('review','review_head') "
+                   "AND json_extract(payload,'$.transcript_id')=?");
+      reviews.bind(1, a.at("id"));
+      if (sqlite3_step(reviews.p) != SQLITE_DONE)
+        fail("DATABASE", 500, "Cannot remove reviews");
     }
     Stmt s(db, "DELETE FROM records WHERE (kind=? AND id=?) OR (kind IN "
                "('review','review_head') AND "
@@ -799,9 +1058,25 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
       if (!a.at("changes").is_array() || a["changes"].empty() ||
           a["changes"].size() > 4000)
         fail("VALIDATION", 400, "Nonempty changes array required");
-      for (auto &c : a["changes"]) {
+      for (auto c : a["changes"]) {
         keys(c, {"segment_id", "text", "start_ms", "end_ms",
                  "identity_confirmation"});
+        if (c.contains("identity_confirmation")) {
+          auto &confirmation = c["identity_confirmation"];
+          keys(confirmation, {"label", "status", "reference_id"});
+          auto status = confirmation.value("status", "");
+          if ((status != "confirmed" && status != "corrected") ||
+              confirmation.value("label", "").empty() ||
+              confirmation.value("label", "").size() > 256)
+            fail("VALIDATION", 400,
+                 "Identity confirmation requires label and confirmed/corrected "
+                 "status");
+          if (confirmation.contains("reference_id") &&
+              !confirmation["reference_id"].is_null())
+            get("reference", confirmation["reference_id"], o);
+          confirmation["author"] = o;
+          confirmation["created_at"] = now();
+        }
         bool found = false;
         for (auto &s : segs)
           if (s["segment_id"] == c.at("segment_id")) {

@@ -31,7 +31,7 @@ S = {'type': 'string', 'minLength': 1, 'maxLength': 256}
 I = {'type': 'integer', 'minimum': 0}
 B = {'type': 'boolean'}
 pagination = {'offset': I, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 100}}
-job_options = {'media_id': S, 'language': S, 'diarization': B, 'identification': B, 'expected_speakers': {'type': 'integer', 'minimum': 0, 'maximum': 12}, 'audio_track': I, 'idempotency_key': S, 'reference_ids': {'type': 'array', 'items': S, 'maxItems': 12}}
+job_options = {'media_id': S, 'language': S, 'diarization': B, 'identification': B, 'expected_speakers': {'type': 'integer', 'minimum': 0, 'maximum': 12}, 'diarization_engine': {'enum':['sherpa','nemotron']}, 'audio_track': I, 'idempotency_key': S, 'reference_ids': {'type': 'array', 'items': S, 'maxItems': 12}}
 # name: method, path, properties, required
 catalog = {
  'ssak_capabilities': ('GET', '/v1/capabilities', {}, []),
@@ -92,7 +92,7 @@ async def stdio():
 manager = StreamableHTTPSessionManager(app=server, json_response=True, stateless=True)
 async def endpoint(scope, receive, send):
     headers = {k.decode().lower(): v.decode() for k, v in scope.get('headers', [])}
-    if 'origin' in headers or headers.get('host', '') not in ('127.0.0.1:8788', 'localhost:8788', '127.0.0.1:'+os.environ.get('SSAK_MCP_PORT','8789'), 'localhost:'+os.environ.get('SSAK_MCP_PORT','8789')):
+    if 'origin' in headers or headers.get('host', '') not in (os.environ.get('SSAK_MCP_ALLOWED_HOST','127.0.0.1:8788'), '127.0.0.1:8788', 'localhost:8788', '127.0.0.1:'+os.environ.get('SSAK_MCP_PORT','8789'), 'localhost:'+os.environ.get('SSAK_MCP_PORT','8789')):
         await send({'type': 'http.response.start', 'status': 403, 'headers': []})
         await send({'type': 'http.response.body', 'body': b'Origin/Host denied'})
         return

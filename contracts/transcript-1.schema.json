@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ssak.local/contracts/transcript-1.schema.json",
+  "title": "SSA-K transcript v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "transcript_id",
+    "created_at",
+    "source",
+    "processing",
+    "segments",
+    "asr",
+    "speaker_analysis",
+    "parent_transcript_id",
+    "warnings",
+    "integrity"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ssak.transcript/1.0"
+    },
+    "transcript_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "media_id",
+        "filename",
+        "sha256",
+        "normalized_sha256",
+        "duration_ms",
+        "audio_track",
+        "audio_offset_ms"
+      ],
+      "properties": {
+        "media_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "filename": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "normalized_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "audio_track": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audio_offset_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52428800
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "processing": {
+      "type": "object",
+      "required": [
+        "kernel_version",
+        "engine",
+        "model",
+        "model_revision",
+        "device",
+        "language",
+        "diarization",
+        "asr_reused"
+      ],
+      "properties": {
+        "kernel_version": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "engine": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "model_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "const": "cpu"
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "diarization": {
+          "type": "boolean"
+        },
+        "asr_reused": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "segments": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_id",
+          "start_ms",
+          "end_ms",
+          "text",
+          "speaker_id"
+        ],
+        "properties": {
+          "segment_id": {
+            "type": "string",
+            "pattern": "^seg-[0-9]{6}$"
+          },
+          "start_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "end_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "speaker_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diarization": {
+            "type": "object"
+          },
+          "identity_suggestion": {
+            "type": "object"
+          },
+          "identity_confirmation": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "asr": {
+      "type": "object",
+      "description": "Versioned legacy Whisper inference data. Word timestamp seconds are finite doubles; public segment timeline uses integer milliseconds. Extra engine telemetry is allowed.",
+      "required": [
+        "engine",
+        "model",
+        "revision",
+        "chunks",
+        "audio_seconds"
+      ],
+      "additionalProperties": true
+    },
+    "speaker_analysis": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Legacy voice_speakers_v1 report. Group identities are local to one execution; no exported embeddings.",
+      "additionalProperties": true
+    },
+    "parent_transcript_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 256
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "profile",
+        "content_sha256"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "profile": {
+          "const": "ssak-json-v1"
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "selected_review": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

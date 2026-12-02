@@ -1,0 +1,50 @@
+name: C++26 kernel
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    strategy:
+      matrix:
+        preset: [release, sanitizers]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Explicit toolchain and dependencies
+        run: |
+          dnf -y install gcc-c++ cmake ninja-build sqlite-devel openssl-devel json-devel ffmpeg-free python3 python3-pip git
+          test "$(g++ -dumpfullversion | cut -d. -f1)" = 16
+          g++ --version
+          cmake --version
+          pkg-config --modversion sqlite3 openssl
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} --parallel 2
+      - run: ctest --preset ${{ matrix.preset }} --output-on-failure
+      - name: Real CPU ASR and SDK protocols
+        if: matrix.preset == 'release'
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r adapters/requirements.txt -r interfaces/mcp/requirements.txt
+          .venv/bin/python scripts/ci_smoke.py
+      - name: Installable artifact
+        if: matrix.preset == 'release'
+        run: |
+          cmake --install build/release --prefix "$PWD/package"
+          cp README.md LICENSE THIRD_PARTY_NOTICES.md package/
+          tar -czf ssak-linux-cpu-dev.tar.gz package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ssak-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+            docs/evidence/ci-smoke.json
+            ssak-linux-cpu-dev.tar.gz
+  stable-gate:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/release_gate.py

@@ -1,0 +1,12 @@
+{
+  "data_dir": "/absolute/private/ssak-data",
+  "import_dir": "/absolute/authorized/imports",
+  "model": "/absolute/local/whisper-model",
+  "worker": "/absolute/prefix/share/ssak/adapters/asr_worker.py",
+  "python": "/absolute/venv/bin/python",
+  "helpers": "/absolute/prefix/bin",
+  "diarization_models": "/absolute/local/diarization",
+  "port": 8788,
+  "mcp_port": 28789,
+  "deadline_seconds": 1800
+}

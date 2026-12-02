@@ -1,0 +1,61 @@
+{
+  "runs": [
+    {
+      "label": "first_fresh_worker",
+      "transcript_id": "f521652ade457e3ef5748e5d0d5f762a",
+      "elapsed_seconds": 4.3,
+      "duration_seconds": 11.0,
+      "engine": "faster-whisper/1.2.1",
+      "model": "536b0662742c02347bc0e980a01041f333bce120",
+      "device": "cpu",
+      "model_resident_between_jobs": false,
+      "asr_rtf": 0.308,
+      "cold_model_load_seconds": 1.791,
+      "peak_worker_rss_kib": 1161612,
+      "wer": 0.0,
+      "cer": 0.0,
+      "reference_words": 22,
+      "reference_characters": 104
+    },
+    {
+      "label": "repeat_os_cache_fresh_worker",
+      "transcript_id": "0b9562784dc77b9cc2925a9b35a49ead",
+      "elapsed_seconds": 4.092,
+      "duration_seconds": 11.0,
+      "engine": "faster-whisper/1.2.1",
+      "model": "536b0662742c02347bc0e980a01041f333bce120",
+      "device": "cpu",
+      "model_resident_between_jobs": false,
+      "asr_rtf": 0.298,
+      "cold_model_load_seconds": 1.733,
+      "peak_worker_rss_kib": 1161308,
+      "wer": 0.0,
+      "cer": 0.0,
+      "reference_words": 22,
+      "reference_characters": 104
+    }
+  ],
+  "daemon_idle": {
+    "VmHWM": "23092 kB",
+    "VmRSS": "23092 kB"
+  },
+  "vram": {
+    "status": "not_applicable",
+    "reason": "CPU profile; no GPU context requested"
+  },
+  "resident_warm_asr": {
+    "status": "not_applicable",
+    "reason": "Cache residency is zero in this profile; repeated worker startup is measured explicitly"
+  },
+  "der": {
+    "status": "not_run",
+    "reason": "No human speech-activity and overlap annotation for these fixtures"
+  },
+  "pt_wer_cer": {
+    "status": "not_run",
+    "reason": "No independent human transcription for the Portuguese fixtures"
+  },
+  "reference_source": "https://www.jfklibrary.org/learn/about-jfk/historic-speeches/inaugural-address",
+  "reference_text": "And so my fellow Americans ask not what your country can do for you ask what you can do for your country",
+  "normalization": "Unicode NFC, lowercase, punctuation removed, whitespace collapsed; CER includes single spaces"
+}

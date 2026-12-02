@@ -1,0 +1,8 @@
+{
+  "status": "pass",
+  "transcript_id": "74c42670a68058513a872b8b39e80f39",
+  "digest": "d10201f85cda1a4915974574d65a78f844d83f97f0e853556dcbf35eec230b9c",
+  "method": "nemotron3_native_v1",
+  "clusters": 2,
+  "segments": 12
+}

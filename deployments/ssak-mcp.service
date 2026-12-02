@@ -1,0 +1,17 @@
+[Unit]
+Description=SSA-K official SDK MCP HTTP bridge
+Requires=ssakd.service
+After=ssakd.service
+[Service]
+Type=simple
+Environment=SSAK_MCP_PORT=28789
+ExecStart=%h/.local/share/ssak/venv/bin/python %h/.local/share/ssak/mcp/bridge.py --http
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+MemoryMax=256M
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=default.target

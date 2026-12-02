@@ -1,0 +1,24 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/build/sanitizers
+[1/29] Generating CXX dyndep file CMakeFiles/ssak_speakers.dir/CXX.dd
+[2/23] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/core.cpp for CXX dependencies
+[3/23] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/src/system.cpp for CXX dependencies
+[4/23] Generating CXX dyndep file CMakeFiles/ssak_core.dir/CXX.dd
+[5/23] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/interfaces/rest/main.cpp for CXX dependencies
+[6/23] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/interfaces/cli/main.cpp for CXX dependencies
+[7/23] Scanning /run/media/jpereiratrindade/labeco10T/dev/cpp/SSA-K/tests/core_tests.cpp for CXX dependencies
+[8/23] Building CXX object CMakeFiles/ssak_core.dir/src/system.cpp.o
+[9/23] Generating CXX dyndep file CMakeFiles/ssakd.dir/CXX.dd
+[10/23] Generating CXX dyndep file CMakeFiles/ssak.dir/CXX.dd
+[11/23] Generating CXX dyndep file CMakeFiles/legacy_speakers_tests.dir/CXX.dd
+[12/21] Generating CXX dyndep file CMakeFiles/core_tests.dir/CXX.dd
+[13/21] Building CXX object CMakeFiles/ssak_core.dir/src/core.cpp.o
+[14/21] Linking CXX static library libssak_core.a
+[15/21] Building CXX object CMakeFiles/ssakd.dir/interfaces/rest/main.cpp.o
+[16/21] Building CXX object CMakeFiles/core_tests.dir/tests/core_tests.cpp.o
+[17/21] Linking CXX executable ssakd
+[18/21] Linking CXX executable core_tests
+[19/21] Building CXX object CMakeFiles/ssak.dir/interfaces/cli/main.cpp.o
+[20/21] Linking CXX executable ssak

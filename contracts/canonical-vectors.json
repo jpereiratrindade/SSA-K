@@ -1,0 +1,27 @@
+[
+  {
+    "input": {
+      "b": 1,
+      "a": "ação\n"
+    },
+    "canonical_utf8": "{\"a\":\"ação\\n\",\"b\":1}",
+    "sha256": "04a5a67c2f480ebbb6cb060110bdf48cc51a32358b44a25bc257c5d24f40f454"
+  },
+  {
+    "input": {
+      "a": [
+        null,
+        true,
+        false,
+        0,
+        1.5
+      ],
+      "z": {
+        "b": "é",
+        "a": 2
+      }
+    },
+    "canonical_utf8": "{\"a\":[null,true,false,0,1.5],\"z\":{\"a\":2,\"b\":\"é\"}}",
+    "sha256": "b915d2643d8e47b47680e99a58c0954c0f35d169beb41584411b4dbb85df0c95"
+  }
+]

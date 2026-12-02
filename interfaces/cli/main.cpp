@@ -91,6 +91,8 @@ int main(int argc, char **argv) {
       json a = {{"media_id", media},
                 {"language", opts.value("language", "auto")},
                 {"diarization", opts.value("diarize", false)}};
+      if (opts.contains("diarization-engine"))
+        a["diarization_engine"] = opts["diarization-engine"];
       if (opts.contains("audio-track"))
         a["audio_track"] = std::stoi(opts["audio-track"].get<std::string>());
       if (opts.contains("expected-speakers"))

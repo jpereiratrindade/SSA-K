@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "delayed.mp4",
+    "sha256": "65c0c4c4f80b95d49f33295d0b24bb11632aad1faf16a0de55856ccc3ff9d71a",
+    "source": null,
+    "derived": true
+  },
+  {
+    "filename": "invalid.mp3",
+    "sha256": "25c68899f7e64fb1260eb316e36d367fabd5d490fe7221fece63a7027e286c1a",
+    "source": null,
+    "derived": true
+  },
+  {
+    "filename": "jfk.wav",
+    "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+    "source": "https://raw.githubusercontent.com/ggml-org/whisper.cpp/v1.8.3/samples/jfk.wav",
+    "derived": false
+  },
+  {
+    "filename": "no-audio.mp4",
+    "sha256": "c0b07d605819ff55b78eda14264ffd562fdcef77f3c2580b142064d72353d579",
+    "source": null,
+    "derived": true
+  },
+  {
+    "filename": "pt-0.wav",
+    "sha256": "c76df150e5e3477b612b8ecd6a70a1344cbfbc8e447c22d0438348996dd6222b",
+    "source": "https://raw.githubusercontent.com/freds0/CML-TTS-Dataset/main/audios_demo/portuguese/4067/4067_3313_000002_ground_truth.wav",
+    "derived": false
+  },
+  {
+    "filename": "pt-1.wav",
+    "sha256": "260b0bdeb9b86e237c4680cb5e03f8a861d7095426c5ada5adc215505d84a29b",
+    "source": "https://raw.githubusercontent.com/freds0/CML-TTS-Dataset/main/audios_demo/portuguese/4067/4067_3313_000033_ground_truth.wav",
+    "derived": false
+  },
+  {
+    "filename": "pt-2.wav",
+    "sha256": "01354924bb6f48c8250f219f3669d80369d3aad929356cb6d5d1ed5337cbd7e1",
+    "source": "https://raw.githubusercontent.com/freds0/CML-TTS-Dataset/main/audios_demo/portuguese/6549/6549_4739_000010-0002_ground_truth.wav",
+    "derived": false
+  },
+  {
+    "filename": "pt-3.wav",
+    "sha256": "ebc14564bdff6ac6f46d798294ed13ffa862768d79c2646018924445f3485029",
+    "source": "https://raw.githubusercontent.com/freds0/CML-TTS-Dataset/main/audios_demo/portuguese/6549/6549_4739_000013_ground_truth.wav",
+    "derived": false
+  },
+  {
+    "filename": "two-voices.wav",
+    "sha256": "10dfdc855f3936d59b8cf1ea19a197684b5e60071b2fccc032ff8b367ca74ee2",
+    "source": null,
+    "derived": true
+  }
+]

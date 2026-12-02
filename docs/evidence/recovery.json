@@ -1,0 +1,21 @@
+{
+  "restore_new_directory": {
+    "status": "pass",
+    "transcript_id": "e4827d9cc3d401e928f27deac91d46b3",
+    "digest": "7ac97e3f3c36f8cdef653fd75450ea868e2c34b44a4c7f9fe8dbcf85d3c43afc"
+  },
+  "interrupted_job": {
+    "status": "pass",
+    "job_id": "f3b76799e5ea93f1cf22a8b643e7b6f1",
+    "state": "failed",
+    "code": "INTERRUPTED"
+  },
+  "missing_model": {
+    "status": "pass",
+    "code": "MODEL_UNAVAILABLE"
+  },
+  "worker_failure": {
+    "status": "pass",
+    "code": "PROCESS_FAILED"
+  }
+}

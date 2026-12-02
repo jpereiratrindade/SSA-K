@@ -32,9 +32,12 @@ void atomic_write(const fs::path &, std::string_view);
 process(const std::vector<std::string> &,
         const std::function<bool()> &cancel = {}, int timeout = 1800,
         std::string_view input = {});
+[[nodiscard]] json export_transcript(const json &, const std::string &);
 struct Config {
   fs::path data, imports, worker, model, diar_models, helpers, neural_model;
   std::string python = "python3";
+  std::string device = "cpu", precision = "auto";
+  int threads = 4;
   int port = 8788;
   int deadline = 1800;
   int64_t max_media_bytes = 50 * 1024 * 1024;

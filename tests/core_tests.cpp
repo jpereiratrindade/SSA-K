@@ -26,6 +26,11 @@ int main() {
     } catch (const Error &e) {
       check(e.code == "CANONICALIZATION", "NaN code");
     }
+    for (auto threads : {0, 257}) {
+      Config invalid; invalid.threads = threads;
+      try { Core rejected(invalid); throw std::runtime_error("Invalid hardware accepted"); }
+      catch (const Error &e) { check(e.code == "CONFIG", "Hardware configuration error"); }
+    }
     auto dir = fs::temp_directory_path() / id();
     Config c;
     c.data = dir;

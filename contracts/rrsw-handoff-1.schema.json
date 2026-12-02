@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ssak:rrsw-provenance:1",
+  "title": "SSA-K minimized RRS-W provenance projection",
+  "type": "object",
+  "required": ["schema", "transcript_schema", "transcript_id", "created_at", "parent_transcript_id", "selected_version", "original_digest", "selected_digest", "source", "processing", "segments", "text_utf8", "text_sha256", "provenance_sha256", "media_included", "biometric_references_included", "warnings"],
+  "properties": {
+    "schema": {"const": "ssak.rrsw-provenance/1"},
+    "transcript_schema": {"const": "ssak.transcript/1.0"},
+    "transcript_id": {"type": "string"},
+    "created_at": {"type": "string"},
+    "parent_transcript_id": {"type": ["string", "null"]},
+    "selected_version": {"type": "integer", "minimum": 0},
+    "selected_review": {"type": "object"},
+    "original_digest": {"type": "object"},
+    "selected_digest": {"type": "object"},
+    "source": {
+      "type": "object",
+      "required": ["media_id", "sha256", "normalized_sha256"],
+      "properties": {
+        "media_id": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/digest"},
+        "normalized_sha256": {"$ref": "#/$defs/digest"},
+        "duration_ms": {"type": "integer", "minimum": 1},
+        "audio_track": {"type": "integer", "minimum": 0},
+        "audio_offset_ms": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "processing": {"type": "object"},
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["segment_id", "start_ms", "end_ms", "text", "source_uri", "utf8_byte_start", "utf8_byte_end", "speaker_display", "identity"],
+        "properties": {
+          "segment_id": {"type": "string"},
+          "start_ms": {"type": "integer", "minimum": 0},
+          "end_ms": {"type": "integer", "minimum": 1},
+          "text": {"type": "string"},
+          "source_uri": {"type": "string", "pattern": "^ssak://transcripts/"},
+          "utf8_byte_start": {"type": ["integer", "null"], "minimum": 0},
+          "utf8_byte_end": {"type": ["integer", "null"], "minimum": 0},
+          "speaker_id": {"type": ["string", "null"]},
+          "speaker_display": {"type": "string"},
+          "identity": {"type": "object"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "text_utf8": {"type": "string"},
+    "text_sha256": {"$ref": "#/$defs/digest"},
+    "provenance_sha256": {"$ref": "#/$defs/digest"},
+    "media_included": {"const": false},
+    "biometric_references_included": {"const": false},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false,
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

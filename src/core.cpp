@@ -38,11 +38,6 @@ void keys(const json &a, std::initializer_list<std::string_view> allowed) {
     if (std::find(allowed.begin(), allowed.end(), it.key()) == allowed.end())
       fail("VALIDATION", 400, "Unknown field: " + it.key());
 }
-std::string stamp(int64_t ms, bool vtt) {
-  auto h = ms / 3600000, m = (ms / 60000) % 60, s = (ms / 1000) % 60,
-       n = ms % 1000;
-  return std::format("{:02}:{:02}:{:02}{}{:03}", h, m, s, vtt ? '.' : ',', n);
-}
 json seal(json j) {
   auto bytes = canonical(j);
   j["integrity"] = {{"algorithm", "sha256"},
@@ -57,6 +52,11 @@ void Core::sql(const std::string &s) {
 }
 Core::Core(Config c) : cfg(std::move(c)) {
   try {
+    if (!std::regex_match(cfg.device, std::regex("cpu|cuda(:[0-9]{1,2})?")) ||
+        cfg.threads < 1 || cfg.threads > 256 ||
+        (cfg.precision != "auto" && cfg.precision != "int8" && cfg.precision != "float32" &&
+         cfg.precision != "float16" && cfg.precision != "bfloat16"))
+      fail("CONFIG", 400, "Invalid device, precision or threads");
     if (cfg.max_media_bytes < 1 || cfg.max_media_bytes > 50 * 1024 * 1024 ||
         cfg.max_owner_bytes < 1 || cfg.max_jobs_hour < 1)
       fail("CONFIG", 400, "Invalid resource limits");
@@ -141,7 +141,9 @@ Core::Core(Config c) : cfg(std::move(c)) {
         fs::rename(p.path(), cfg.data / "quarantine" / p.path().filename());
       }
     worker_ready = bool(process(
-        {cfg.python, cfg.worker.string(), "--check-model", cfg.model.string()},
+        {cfg.python, cfg.worker.string(), "--check-model", cfg.model.string(),
+         "--device", cfg.device, "--precision", cfg.precision,
+         "--threads", std::to_string(cfg.threads)},
         {}, 30));
     runner = std::jthread([this](std::stop_token st) { work(st); });
   } catch (...) {
@@ -558,7 +560,9 @@ void Core::execute(json job, const std::string &o) {
     auto req = json{{"schema", "ssak.inference/1"},
                     {"audio_path", wav.string()},
                     {"model", cfg.model.string()},
-                    {"language", a.value("language", "auto")}};
+                    {"language", a.value("language", "auto")},
+                    {"device", cfg.device}, {"precision", cfg.precision},
+                    {"threads", cfg.threads}};
     asr = json::parse(
         checked(process({cfg.python, cfg.worker.string(), "--stdio"}, cancel,
                         remaining(), req.dump())));
@@ -676,7 +680,10 @@ void Core::execute(json job, const std::string &o) {
         {"engine", asr["engine"]},
         {"model", asr["model"]},
         {"model_revision", asr["revision"]},
-        {"device", "cpu"},
+        {"device", asr.value("device", "cpu")},
+        {"precision", asr.value("precision", "unknown")},
+        {"threads", asr.value("threads", 4)},
+        {"runtime", asr.value("runtime", "unknown")},
         {"language", asr["language"]},
         {"diarization", a.value("diarization", false)},
         {"asr_reused", reused}}},
@@ -796,6 +803,10 @@ json Core::selected(const std::string &o, const json &t, int version) {
   out["segments"] = r["segments"];
   out["selected_review"] = {{"review_id", r["review_id"]},
                             {"version", version},
+                            {"base_version", r["base_version"]},
+                            {"base_digest", r["base_digest"]},
+                            {"author", r["author"]},
+                            {"created_at", r["created_at"]},
                             {"integrity", r["integrity"]}};
   return out;
 }
@@ -816,7 +827,8 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
              {{"model_available", model},
               {"worker_available", worker_ready},
               {"lazy", true},
-              {"device", "cpu"},
+              {"device", cfg.device}, {"precision", cfg.precision},
+              {"threads", cfg.threads}, {"model_residency", false},
               {"download_on_inference", false}}},
             {"diarization_available",
              fs::exists(cfg.helpers / "ssak_diarization") &&
@@ -1141,32 +1153,7 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
     }
     if (op == "transcripts.export") {
       auto view = selected(o, t, a.value("version", 0));
-      std::string format = a.value("format", "json"), out;
-      if (format == "json")
-        out = view.dump();
-      else if (format == "txt" || format == "srt" || format == "vtt") {
-        if (format == "vtt")
-          out = "WEBVTT\n\n";
-        int n = 0;
-        for (auto &s : view["segments"]) {
-          if (format == "txt")
-            out += s["text"].get<std::string>() + "\n";
-          else
-            out += std::to_string(++n) + "\n" +
-                   stamp(s["start_ms"], format == "vtt") + " --> " +
-                   stamp(s["end_ms"], format == "vtt") + "\n" +
-                   s["text"].get<std::string>() + "\n\n";
-        }
-      } else
-        fail("FORMAT", 400, "Expected json, txt, srt or vtt");
-      return {{"transcript_id", t["transcript_id"]},
-              {"format", format},
-              {"selected_version", a.value("version", 0)},
-              {"digest", view.contains("selected_review")
-                             ? view["selected_review"]["integrity"]
-                             : t["integrity"]},
-              {"content", out},
-              {"content_sha256", sha(out)}};
+      return export_transcript(view, a.value("format", "json"));
     }
   }
   fail("UNKNOWN_OPERATION", 404, "Unknown operation");

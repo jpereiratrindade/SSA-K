@@ -48,7 +48,7 @@ catalog = {
  'ssak_identify': ('POST', '/v1/transcripts/{id}/identify', {'id': S, 'reference_ids': {'type': 'array', 'items': S, 'minItems': 1, 'maxItems': 12}}, ['id', 'reference_ids']),
  'ssak_register_reference': ('POST', '/v1/references', {'media_id': S, 'start_ms': I, 'end_ms': I, 'label': S, 'consent': B, 'purpose': S}, ['media_id', 'start_ms', 'end_ms', 'label', 'consent', 'purpose']),
  'ssak_list_references': ('GET', '/v1/references', pagination, []),
- 'ssak_export_transcript': ('GET', '/v1/transcripts/{id}/export', {'id': S, 'format': {'enum': ['json', 'txt', 'srt', 'vtt']}, 'version': {'type': 'integer', 'minimum': -1}, 'part_offset': I}, ['id']),
+ 'ssak_export_transcript': ('GET', '/v1/transcripts/{id}/export', {'id': S, 'format': {'enum': ['json', 'txt', 'srt', 'vtt', 'handoff']}, 'version': {'type': 'integer', 'minimum': -1}, 'part_offset': I}, ['id']),
  'ssak_verify_transcript': ('GET', '/v1/transcripts/{id}/verify', {'id': S}, ['id'])
 }
 

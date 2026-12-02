@@ -2175,7 +2175,8 @@
                 "json",
                 "txt",
                 "srt",
-                "vtt"
+                "vtt",
+                "handoff"
               ]
             }
           },
@@ -3488,7 +3489,8 @@
                 ]
               },
               "device": {
-                "const": "cpu"
+                "type": "string",
+                "pattern": "^(cpu|cuda(:[0-9]{1,2})?)$"
               },
               "language": {
                 "type": "string",
@@ -3499,6 +3501,19 @@
               },
               "asr_reused": {
                 "type": "boolean"
+              },
+              "precision": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "threads": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256
+              },
+              "runtime": {
+                "type": "string",
+                "maxLength": 256
               }
             },
             "additionalProperties": false

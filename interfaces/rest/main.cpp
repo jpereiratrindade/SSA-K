@@ -30,6 +30,9 @@ int main(int argc, char **argv) {
     cfg.neural_model = c.value("neural_diarization_model", "");
     cfg.helpers = c.value("helpers", base.string());
     cfg.python = c.value("python", "python3");
+    cfg.device = c.value("device", "cpu");
+    cfg.precision = c.value("precision", "auto");
+    cfg.threads = c.value("threads", 4);
     cfg.port = c.value("port", 8788);
     cfg.max_media_bytes = c.value("max_media_bytes", cfg.max_media_bytes);
     cfg.max_owner_bytes = c.value("max_owner_bytes", cfg.max_owner_bytes);

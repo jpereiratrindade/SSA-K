@@ -1,0 +1,20 @@
+{
+  "source_url": "https://customer-zfvk87n0pz2x23y7.cloudflarestream.com/b974c73d02ed8545545fa611e71d8cc5/downloads/default.mp4?filename=USG-17-MI_WR.mp4",
+  "license": "public domain",
+  "source_record": "https://www.jfklibrary.org/learn/about-jfk/historic-speeches/inaugural-address",
+  "source_interval_seconds": [
+    180,
+    192
+  ],
+  "transform": "320px MPEG4/PCM16; original recorded camera frames and speech; audio delayed 2 seconds in derived MKV",
+  "files": [
+    {
+      "filename": "recorded-video.mkv",
+      "sha256": "1b42941ec5884651542fce7b8fe18542d1f8aba39dbf7b97ecbb594e8126b0b8"
+    },
+    {
+      "filename": "recorded-delayed.mkv",
+      "sha256": "8093f55cdfe7b4722a98182cdef53d6d388dfb36d5fa2ddbd9407c698de4593c"
+    }
+  ]
+}

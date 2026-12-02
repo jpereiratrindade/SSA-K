@@ -64,6 +64,8 @@ ssak batch transcribe ./collection --language pt --wait --manifest ./manifest.js
 ssak backup before-maintenance
 ```
 
+`--output human` pede apresentação legível; o padrão é JSON.
+
 Código 0 indica sucesso, 1 erro, 2 falha parcial de lote. --wait não cancela job
 quando expira. Originais permanecem disponíveis na versão 0; revisões usam
 base_version e retornam 409 se houver concorrência. Exemplo de revisão:

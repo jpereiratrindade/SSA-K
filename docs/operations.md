@@ -53,8 +53,8 @@ prevalece; terminais confirmados permanecem. --wait tem timeout próprio e não
 cancela o job. Progresso por fase usa null quando total é desconhecido. Limites:
 até 50 MiB (limite reduzível por max_media_bytes) e 1 h por mídia,
 1 GiB de fontes por proprietário (max_owner_bytes), 240 jobs por hora por
-proprietário (max_jobs_hour), 64 jobs pendentes, 1800 s por subprocesso
-(configurável), 16 MiB de resposta de inferência, uma inferência simultânea.
+proprietário (max_jobs_hour), 64 jobs pendentes, 1800 s por job
+(configurável, orçamento compartilhado por todos os subprocessos), 16 MiB de resposta de inferência, uma inferência simultânea.
 O unit systemd acrescenta MemoryMax=4G, CPUQuota=400%, TasksMax=128; journald
 fornece rotação conforme política do host. Não registrar texto nem tokens.
 

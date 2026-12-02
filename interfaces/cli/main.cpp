@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
       auto j = json::parse(r->body);
       if (r->status >= 400)
         fail(j.value("code", "HTTP"), r->status,
-             j.value("message", "Request failed"));
+             j.value("message", "Request failed"), j.value("request_id", ""));
       return j;
     };
     auto upload = [&](const std::string &path) {
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
       auto j = json::parse(r->body);
       if (r->status >= 400)
         fail(j.value("code", "HTTP"), r->status,
-             j.value("message", "Upload failed"));
+             j.value("message", "Upload failed"), j.value("request_id", ""));
       return j;
     };
     auto submission = [&](std::string media) {
@@ -118,6 +118,28 @@ int main(int argc, char **argv) {
              422, "Job did not complete");
       return request("GET", "/v1/transcripts/" +
                                 j["transcript_id"].get<std::string>());
+    };
+    auto display = [&](const json &out) {
+      if (opts.value("output", "json") == "json") {
+        std::cout << out.dump(2) << '\n';
+        return;
+      }
+      if (opts.value("output", "json") != "human")
+        fail("ARGUMENT", 400, "Output must be json or human");
+      if (out.contains("transcript_id"))
+        std::cout << "Transcript " << out["transcript_id"].get<std::string>()
+                  << '\n';
+      if (out.contains("job_id"))
+        std::cout << "Job " << out["job_id"].get<std::string>() << " — "
+                  << out.value("state", "") << '\n';
+      if (out.contains("media_id"))
+        std::cout << "Media " << out["media_id"].get<std::string>() << '\n';
+      if (out.contains("readiness"))
+        std::cout << (out["readiness"].get<bool>() ? "Ready" : "Not ready")
+                  << '\n';
+      if (out.contains("items"))
+        std::cout << out["items"].size() << " items\n";
+      std::cout << out.dump(2) << '\n';
     };
     json out;
     std::string cmd = pos[0];
@@ -166,7 +188,7 @@ int main(int argc, char **argv) {
              {"partial_failure", failed}};
       if (opts.contains("manifest"))
         atomic_write(opts["manifest"].get<std::string>(), out.dump(2));
-      std::cout << out.dump(2) << '\n';
+      display(out);
       return failed ? 2 : 0;
     } else if (cmd == "media" && pos.size() == 3 && pos[1] == "add")
       out = upload(pos[2]);
@@ -223,12 +245,14 @@ int main(int argc, char **argv) {
         fail("ARGUMENT", 400, "Resource ID required");
     } else
       fail("ARGUMENT", 400, "Invalid command; run ssak help");
-    std::cout << out.dump(2) << '\n';
+    display(out);
     return 0;
   } catch (const Error &e) {
     std::cerr << json{{"code", e.code},
                       {"message", e.what()},
-                      {"retryable", e.status == 503}}
+                      {"retryable", e.status == 503 || e.status == 429},
+                      {"request_id",
+                       e.request_id.empty() ? id() : e.request_id}}
                      .dump()
               << '\n';
     return 1;

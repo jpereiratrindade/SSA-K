@@ -1,0 +1,11 @@
+{
+  "status": "pass",
+  "transcript_id": "97c44bbfc22718bed8c1e618dc8b88d2",
+  "digest": "38f9808a2b4a2125c2c8a26973d931035603d92fd7e894350e114859be83b341",
+  "source_sha256": "8093f55cdfe7b4722a98182cdef53d6d388dfb36d5fa2ddbd9407c698de4593c",
+  "audio_offset_ms": 2000,
+  "duration_ms": 14000,
+  "segments": 18,
+  "recorded_camera_video": true,
+  "recorded_human_audio": true
+}

@@ -12,12 +12,14 @@ using json = nlohmann::json;
 namespace fs = std::filesystem;
 struct Error : std::runtime_error {
   std::string code;
+  std::string request_id;
   int status;
-  Error(std::string c, int s, std::string m)
-      : runtime_error(m), code(c), status(s) {}
+  Error(std::string c, int s, std::string m, std::string rid = {})
+      : runtime_error(m), code(c), request_id(std::move(rid)), status(s) {}
 };
-[[noreturn]] inline void fail(std::string c, int s, std::string m) {
-  throw Error(std::move(c), s, std::move(m));
+[[noreturn]] inline void fail(std::string c, int s, std::string m,
+                              std::string rid = {}) {
+  throw Error(std::move(c), s, std::move(m), std::move(rid));
 }
 [[nodiscard]] std::string id();
 [[nodiscard]] std::string now();
@@ -42,6 +44,7 @@ struct Config {
 class Core {
   Config cfg;
   bool worker_ready = false;
+  std::atomic_bool stopping = false;
   sqlite3 *db = nullptr;
   std::recursive_mutex mu;
   std::jthread runner;

@@ -153,6 +153,7 @@ Core::Core(Config c) : cfg(std::move(c)) {
   }
 }
 Core::~Core() {
+  stopping = true;
   runner.request_stop();
   runner.join();
   if (db)
@@ -449,8 +450,8 @@ json Core::submit(const std::string &o, json a) {
 bool Core::cancelled(const std::string &jid) {
   std::lock_guard l(mu);
   auto j = get("job", jid, "*");
-  return runner.get_stop_token().stop_requested() ||
-         j["state"] == "cancelling" || j["state"] == "cancelled";
+  return stopping.load() || j["state"] == "cancelling" ||
+         j["state"] == "cancelled";
 }
 void Core::phase(const std::string &jid, const std::string &p) {
   std::lock_guard l(mu);
@@ -505,8 +506,18 @@ void Core::execute(json job, const std::string &o) {
   fs::create_directory(dir);
   auto wav = dir / "audio.wav";
   auto cancel = [&] { return cancelled(jid); };
+  auto started = std::chrono::steady_clock::now();
+  auto remaining = [&]() {
+    auto seconds =
+        cfg.deadline - std::chrono::duration_cast<std::chrono::seconds>(
+                           std::chrono::steady_clock::now() - started)
+                           .count();
+    if (seconds <= 0)
+      fail("DEADLINE", 422, "Job deadline exceeded");
+    return int(seconds);
+  };
   auto run = [&](std::vector<std::string> argv) {
-    return checked(process(argv, cancel, cfg.deadline));
+    return checked(process(argv, cancel, remaining()));
   };
   int track = a.value("audio_track", 0);
   auto stream = m["audio_streams"][track];
@@ -550,7 +561,7 @@ void Core::execute(json job, const std::string &o) {
                     {"language", a.value("language", "auto")}};
     asr = json::parse(
         checked(process({cfg.python, cfg.worker.string(), "--stdio"}, cancel,
-                        cfg.deadline, req.dump())));
+                        remaining(), req.dump())));
   }
   json analysis;
   json segments = json::array();

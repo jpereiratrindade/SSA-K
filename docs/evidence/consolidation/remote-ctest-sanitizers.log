@@ -1,0 +1,51 @@
+Start testing: Dec 02 16:47 UTC
+----------------------------------------------------------
+1/3 Testing: legacy_speakers
+1/3 Test: legacy_speakers
+Command: "/__w/SSA-K/SSA-K/build/sanitizers/legacy_speakers_tests"
+Directory: /__w/SSA-K/SSA-K/build/sanitizers
+"legacy_speakers" start time: Dec 02 16:47 UTC
+Output:
+----------------------------------------------------------
+Speaker matching checks passed
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"legacy_speakers" end time: Dec 02 16:47 UTC
+"legacy_speakers" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/3 Testing: core
+2/3 Test: core
+Command: "/__w/SSA-K/SSA-K/build/sanitizers/core_tests"
+Directory: /__w/SSA-K/SSA-K/build/sanitizers
+"core" start time: Dec 02 16:47 UTC
+Output:
+----------------------------------------------------------
+core invariants pass
+<end of output>
+Test time =   0.55 sec
+----------------------------------------------------------
+Test Passed.
+"core" end time: Dec 02 16:47 UTC
+"core" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/3 Testing: exports
+3/3 Test: exports
+Command: "/__w/SSA-K/SSA-K/build/sanitizers/exports_tests"
+Directory: /__w/SSA-K/SSA-K/build/sanitizers
+"exports" start time: Dec 02 16:47 UTC
+Output:
+----------------------------------------------------------
+export fidelity, review, identity and timing pass
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"exports" end time: Dec 02 16:47 UTC
+"exports" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 02 16:47 UTC

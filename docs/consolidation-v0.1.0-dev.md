@@ -11,11 +11,15 @@ O artefato remoto foi baixado e inspecionado. Os logs de toolchain
 [Release](evidence/consolidation/remote-toolchain-release.log) e
 [sanitizers](evidence/consolidation/remote-toolchain-sanitizers.log) comprovam
 GCC/runtimes e o probe; o [smoke remoto](evidence/consolidation/remote-ci-smoke.json)
-comprova os dois transportes MCP. Na revisão dos artefatos, o caminho legado de
-LastTest.log não produziu o log esperado e o perfil sanitizers carregava um smoke
-antigo do checkout. O workflow foi ajustado para salvar o output de CTest em
-caminho explícito, limpar o smoke antes do job e publicar o pacote/smoke somente
-pelo perfil Release. Não se usa um artefato antigo como evidência de novo teste.
+comprova os dois transportes MCP. Os logs completos de CTest de
+[Release](evidence/consolidation/remote-ctest-release.log) e
+[sanitizers](evidence/consolidation/remote-ctest-sanitizers.log) também estavam
+nos artefatos, em `build/PRESET/Testing/Temporary/LastTest.log`. A listagem inicial
+com profundidade limitada não os mostrou; a conferência completa confirmou sua
+presença. O perfil sanitizers carregava um smoke antigo do checkout. O workflow
+foi ajustado para salvar também o output de CTest em caminho explícito, limpar
+o smoke antes do job e publicar o pacote/smoke somente pelo perfil Release.
+Não se usa um artefato antigo como evidência de novo teste.
 
 ## Resultados e limites
 

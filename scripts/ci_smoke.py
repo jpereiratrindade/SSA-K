@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory(prefix='ssak-ci-') as temp:
      assert projection['source']['sha256']==t['source']['sha256']
      assert not projection['media_included'] and not projection['biometric_references_included']
      assert len(projection['segments'])==len(t['segments'])
+    subprocess.run([sys.executable,str(root/'tests/metadata.py')],env={**env,'SSAK_TOKEN':token,'SSAK_TRANSCRIPT':t['transcript_id']},check=True)
     result=subprocess.check_output([sys.executable,str(root/'scripts/mcp_probe.py'),t['transcript_id']],env=env)
     Path(os.environ.get('SSAK_CI_EVIDENCE_PATH',str(root/'docs/evidence/ci-smoke.json'))).write_bytes(result)
  finally:

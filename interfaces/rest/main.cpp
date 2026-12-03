@@ -220,7 +220,7 @@ int main(int argc, char **argv) {
       }
     });
     http.Get(
-        R"(/v1/(jobs|transcripts)/([a-zA-Z0-9-]+)(?:/(segments|verify|export))?)",
+        R"(/v1/(jobs|transcripts)/([a-zA-Z0-9-]+)(?:/(segments|verify|export|metadata))?)",
         [&](auto &r, auto &res) {
           json a = {{"id", std::string(r.matches[2])}};
           try {
@@ -238,12 +238,13 @@ int main(int argc, char **argv) {
           }
         });
     http.Post(
-        R"(/v1/(jobs|transcripts)/([a-zA-Z0-9-]+)/(cancel|retry|reviews|reanalyze|identify))",
+        R"(/v1/(jobs|transcripts)/([a-zA-Z0-9-]+)/(cancel|retry|reviews|reanalyze|identify|metadata))",
         [&](auto &r, auto &res) {
           try {
             auto a = parse(r);
             a["id"] = std::string(r.matches[2]);
             std::string action = r.matches[3];
+            if (action == "metadata") action = "metadata.save";
             if (action == "reviews")
               action = "review";
             send(r, res, std::string(r.matches[1]) + "." + action, a);

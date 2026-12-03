@@ -3284,6 +3284,94 @@
           }
         }
       }
+    },
+    "/v1/transcripts/{id}/metadata": {
+      "get": {
+        "summary": "Read owner-scoped descriptive metadata (version 0 if absent)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptMetadata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or another owner"
+          }
+        }
+      },
+      "post": {
+        "summary": "Replace descriptive fields with optimistic concurrency; immutable transcript unchanged",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base_version",
+                  "fields"
+                ],
+                "properties": {
+                  "base_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fields": {
+                    "$ref": "#/components/schemas/TranscriptMetadataFields"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or limits (text limits in UTF-8 bytes)"
+          },
+          "404": {
+            "description": "Not found or another owner"
+          },
+          "409": {
+            "description": "METADATA_CONFLICT: stale base_version"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3637,6 +3725,80 @@
           }
         },
         "additionalProperties": false
+      },
+      "TranscriptMetadataFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "project",
+          "participants",
+          "location",
+          "tags",
+          "notes"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Maximum 512 UTF-8 bytes"
+          },
+          "project": {
+            "type": "string",
+            "description": "Maximum 512 UTF-8 bytes"
+          },
+          "participants": {
+            "type": "string",
+            "description": "Maximum 512 UTF-8 bytes"
+          },
+          "location": {
+            "type": "string",
+            "description": "Maximum 512 UTF-8 bytes"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Maximum 8000 UTF-8 bytes"
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Maximum 128 UTF-8 bytes"
+            }
+          }
+        }
+      },
+      "TranscriptMetadata": {
+        "type": "object",
+        "required": [
+          "schema",
+          "transcript_id",
+          "version",
+          "fields"
+        ],
+        "properties": {
+          "schema": {
+            "const": "ssak.transcript-metadata/1"
+          },
+          "transcript_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fields": {
+            "$ref": "#/components/schemas/TranscriptMetadataFields"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "updated_by": {
+            "type": "string"
+          }
+        }
       }
     }
   }

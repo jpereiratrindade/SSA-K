@@ -205,7 +205,7 @@ void Core::put(const std::string &kind, const std::string &key,
   }
   if (kind == "reference")
     edge("media", v.at("media_id"));
-  if (kind == "review" || kind == "review_head")
+  if (kind == "review" || kind == "review_head" || kind == "transcript_metadata")
     edge("transcript", v.at("transcript_id"));
 }
 json Core::list(const std::string &kind, const std::string &owner, int offset,
@@ -843,6 +843,7 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
             {"max_owner_bytes", cfg.max_owner_bytes},
             {"max_jobs_hour", cfg.max_jobs_hour},
             {"max_duration_ms", 3600000},
+            {"transcript_metadata", "ssak.transcript-metadata/1"},
             {"single_writer", true}};
   }
   if (op == "media.add")
@@ -916,10 +917,16 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
     if (more)
       values.erase(values.end() - 1);
     if (kind == "transcript")
-      for (auto &v : values)
+      for (auto &v : values) {
+        json metadata = nullptr;
+        try { metadata = get("transcript_metadata", v["transcript_id"], o); }
+        catch (const Error &e) { if (e.status != 404) throw; }
         v = {{"transcript_id", v["transcript_id"]},
-             {"created_at", v["created_at"]},
+             {"created_at", v["created_at"]}, {"metadata", metadata},
+             {"source", {{"filename", v["source"]["filename"]},
+                          {"duration_ms", v["source"]["duration_ms"]}}},
              {"integrity", v["integrity"]}};
+      }
     if (kind == "job")
       for (auto &v : values) {
         v.erase("owner");
@@ -956,7 +963,7 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
     auto v = get(kind, a.at("id"), o);
     Stmt dependent(
         db, "SELECT count(*) FROM dependencies WHERE parent_kind=? AND "
-            "parent_id=? AND child_kind NOT IN ('review','review_head')");
+            "parent_id=? AND child_kind NOT IN ('review','review_head','transcript_metadata')");
     dependent.bind(1, kind);
     dependent.bind(2, a.at("id"));
     sqlite3_step(dependent.p);
@@ -992,7 +999,7 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
     }
     if (kind == "transcript") {
       Stmt reviews(db,
-                   "DELETE FROM records WHERE kind IN ('review','review_head') "
+                   "DELETE FROM records WHERE kind IN ('review','review_head','transcript_metadata') "
                    "AND json_extract(payload,'$.transcript_id')=?");
       reviews.bind(1, a.at("id"));
       if (sqlite3_step(reviews.p) != SQLITE_DONE)
@@ -1050,6 +1057,48 @@ json Core::call(const std::string &o, const std::string &op, const json &a,
   }
   if (op.starts_with("transcripts.")) {
     auto t = get("transcript", a.at("id"), o);
+    if (op == "transcripts.metadata" || op == "transcripts.metadata.save") {
+      json current = {{"schema", "ssak.transcript-metadata/1"},
+                      {"transcript_id", a.at("id")}, {"version", 0},
+                      {"fields", {{"title", ""}, {"project", ""},
+                                  {"participants", ""}, {"location", ""},
+                                  {"tags", json::array()}, {"notes", ""}}}};
+      try { current = get("transcript_metadata", a.at("id"), o); }
+      catch (const Error &e) { if (e.status != 404) throw; }
+      if (op == "transcripts.metadata") return current;
+      keys(a, {"id", "base_version", "fields"});
+      if (!a.contains("base_version") || !a["base_version"].is_number_integer() ||
+          a["base_version"].get<int64_t>() < 0)
+        fail("VALIDATION", 400, "Nonnegative base_version required");
+      if (a["base_version"] != current["version"])
+        fail("METADATA_CONFLICT", 409, "Metadata changed; reload before saving");
+      if (!a.contains("fields")) fail("VALIDATION", 400, "Fields required");
+      auto fields = a["fields"];
+      keys(fields, {"title", "project", "participants", "location", "tags", "notes"});
+      for (auto key : {"title", "project", "participants", "location", "notes"}) {
+        const size_t cap = std::string_view(key) == "notes" ? 8000 : 512;
+        if (!fields.contains(key) || !fields[key].is_string() ||
+            fields[key].get_ref<const std::string &>().size() > cap ||
+            fields[key].get_ref<const std::string &>().find('\0') != std::string::npos)
+          fail("VALIDATION", 400, "Missing, oversized or invalid metadata text");
+      }
+      if (!fields.contains("tags") || !fields["tags"].is_array() || fields["tags"].size() > 20)
+        fail("VALIDATION", 400, "At most 20 tags required");
+      std::set<std::string> tags;
+      for (const auto &tag : fields["tags"]) {
+        if (!tag.is_string() || tag.get_ref<const std::string &>().empty() ||
+            tag.get_ref<const std::string &>().size() > 128 ||
+            tag.get_ref<const std::string &>().find('\0') != std::string::npos ||
+            !tags.insert(tag.get<std::string>()).second)
+          fail("VALIDATION", 400, "Tags must be unique nonempty strings up to 128 bytes");
+      }
+      json record = {{"schema", "ssak.transcript-metadata/1"},
+                     {"transcript_id", a.at("id")},
+                     {"version", current["version"].get<int64_t>() + 1},
+                     {"fields", fields}, {"updated_at", now()}, {"updated_by", o}};
+      put("transcript_metadata", a.at("id"), o, record);
+      return record;
+    }
     if (op == "transcripts.get")
       return selected(o, t, a.value("version", 0));
     if (op == "transcripts.verify")

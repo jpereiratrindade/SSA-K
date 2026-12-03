@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-03",
+  "status": "pass",
+  "baseline": "c3ee6056743abe0a480c94e5cea6b8781c1e75b6",
+  "working_tree": "feat/transcript-metadata; precommit validation",
+  "checks": {
+    "metadata_contract": {
+      "status": "pass",
+      "checks": [
+        "ACL read/write",
+        "UTF-8 limits / validation",
+        "simultaneous saves: 200 + 409",
+        "original and all five exports unchanged",
+        "verify intact",
+        "persistence checked by consumer harness"
+      ]
+    },
+    "owner_and_session_isolation": "pass",
+    "idempotency_cancel_retry": "pass",
+    "video_offset_no_audio": {
+      "status": "pass",
+      "offset_ms": 1936,
+      "fixture": "delayed.mp4 (derived video, real JFK audio)"
+    },
+    "host_restart_job_recovery": "pass",
+    "missing_model_failure": {
+      "status": "pass",
+      "code": "MODEL_UNAVAILABLE",
+      "http_status": 503
+    },
+    "cli_rest_compatibility": "pass",
+    "metadata_backup_restore": "pass",
+    "metadata_kernel_restart_and_delete": "pass"
+  },
+  "kernel_smoke": "CPU ASR, MCP stdio and HTTP: pass",
+  "release_ctest": "3/3 pass",
+  "sanitizers_ctest": "3/3 pass",
+  "command": "SSA: offline tests/real_kernel.py; SSA-K: SSAK_CI_SKIP_PREPARE_FIXTURES=1 SSAK_CI_MODEL_PATH=$PWD/local/cpu-model SSAK_CI_EVIDENCE_PATH=/tmp/ssak-metadata-smoke.json .venv/bin/python scripts/ci_smoke.py"
+}
